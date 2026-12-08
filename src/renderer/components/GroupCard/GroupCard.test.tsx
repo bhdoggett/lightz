@@ -86,12 +86,12 @@ describe('GroupCard', () => {
       expect(onUngroup).toHaveBeenCalled()
     })
 
-    it('names how many fixtures "Delete group and fixtures" deletes', async () => {
+    it('names how many fixtures "Remove group and fixtures" removes', async () => {
       const onDeleteWithFixtures = vi.fn()
       render(<GroupCard {...defaultProps} onDeleteWithFixtures={onDeleteWithFixtures} />)
       await openMenu()
-      const item = screen.getByRole('menuitem', { name: /delete group and fixtures/i })
-      expect(item).toHaveTextContent('Also deletes 2 fixtures')
+      const item = screen.getByRole('menuitem', { name: /remove group and fixtures/i })
+      expect(item).toHaveTextContent('Also removes 2 fixtures from Custom')
       await userEvent.click(item)
       expect(onDeleteWithFixtures).toHaveBeenCalled()
     })

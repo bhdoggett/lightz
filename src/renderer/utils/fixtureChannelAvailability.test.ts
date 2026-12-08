@@ -90,9 +90,9 @@ describe('getChannelOwners', () => {
 
   it('maps each used channel in the universe to its fixture', () => {
     const owners = getChannelOwners(fixtures, 0)
-    expect(owners.get(1)).toEqual({ fixtureName: 'Key' })
-    expect(owners.get(10)).toEqual({ fixtureName: 'Wash', channelLabel: 'Red' })
-    expect(owners.get(11)).toEqual({ fixtureName: 'Wash', channelLabel: undefined })
+    expect(owners.get(1)).toEqual({ fixtureId: 'a', fixtureName: 'Key' })
+    expect(owners.get(10)).toEqual({ fixtureId: 'b', fixtureName: 'Wash', channelLabel: 'Red' })
+    expect(owners.get(11)).toEqual({ fixtureId: 'b', fixtureName: 'Wash', channelLabel: undefined })
     expect(owners.size).toBe(3)
   })
 
@@ -101,7 +101,8 @@ describe('getChannelOwners', () => {
   })
 
   it('describes an owned channel for a tooltip', () => {
-    expect(describeOwner(10, { fixtureName: 'Wash', channelLabel: 'Red' })).toBe('Channel 10: Wash (Red), in use')
-    expect(describeOwner(1, { fixtureName: 'Key' })).toBe('Channel 1: Key, in use')
+    expect(describeOwner(10, { fixtureId: 'b', fixtureName: 'Wash', channelLabel: 'Red' })).toBe('Channel 10: Wash (Red), in use')
+    expect(describeOwner(1, { fixtureId: 'a', fixtureName: 'Key' })).toBe('Channel 1: Key, in use')
+    expect(describeOwner(1, { fixtureId: 'a', fixtureName: 'Key', hidden: true })).toBe('Channel 1: Key, removed from Custom, click to add back')
   })
 })

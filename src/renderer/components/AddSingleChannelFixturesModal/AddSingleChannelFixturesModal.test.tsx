@@ -90,7 +90,7 @@ describe('AddSingleChannelFixturesModal', () => {
     fireEvent.click(screen.getByText('Add Fixture'))
     expect(onApply).toHaveBeenCalledWith([
       expect.objectContaining({ channel: 20 }),
-    ])
+    ], [])
   })
 
   it('switching universe clears the current selection', () => {
@@ -109,6 +109,32 @@ describe('AddSingleChannelFixturesModal', () => {
     fireEvent.click(screen.getByText('Add Fixture'))
     expect(onApply).toHaveBeenCalledWith([
       expect.objectContaining({ name: 'Front Wash', channel: 5, universe: 0 }),
-    ])
+    ], [])
+  })
+
+  it('adds back a fixture that was removed from Custom when its channel is clicked', () => {
+    const existingFixtures: Fixture[] = [
+      { id: 'a', name: 'Front Wash', channel: 5, universe: 0, type: 'dimmer', hidden: true },
+    ]
+    const onApply = vi.fn()
+    render(<AddSingleChannelFixturesModal {...defaultProps} existingFixtures={existingFixtures} onApply={onApply} />)
+    const cell = screen.getByTitle('Channel 5: Front Wash, removed from Custom, click to add back')
+    expect(cell).toHaveTextContent('Front Wash')
+    fireEvent.click(cell)
+    fireEvent.click(screen.getByText('Add Fixture'))
+    expect(onApply).toHaveBeenCalledWith([], ['a'])
+  })
+
+  it('a range includes removed fixtures to add back', () => {
+    const existingFixtures: Fixture[] = [
+      { id: 'a', name: 'Front Wash', channel: 5, universe: 0, type: 'dimmer', hidden: true },
+      { id: 'b', name: 'Back', channel: 6, universe: 0, type: 'dimmer' },
+    ]
+    const onApply = vi.fn()
+    render(<AddSingleChannelFixturesModal {...defaultProps} existingFixtures={existingFixtures} onApply={onApply} />)
+    fireEvent.change(screen.getByPlaceholderText('e.g. 1-8 or 1,3,5 or 1-4,7,9-12'), { target: { value: '5-7' } })
+    fireEvent.click(screen.getByText('Select'))
+    fireEvent.click(screen.getByText('Add 2 Fixtures'))
+    expect(onApply).toHaveBeenCalledWith([expect.objectContaining({ channel: 7 })], ['a'])
   })
 })

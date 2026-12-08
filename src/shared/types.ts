@@ -39,6 +39,9 @@ export interface Fixture {
   type: FixtureType
   channels?: FixtureChannel[]
   vizPositions?: VizPosition[]
+  /** Removed from the Custom tab. The fixture keeps its name and channels,
+   *  still shows on the Full tab, and can be added back to Custom. */
+  hidden?: boolean
 }
 
 export interface Scene {

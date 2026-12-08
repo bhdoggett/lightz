@@ -96,7 +96,7 @@ export function MultiFixtureFader({
   if (onRename) menuItems.push({ label: 'Rename', onSelect: () => setRenameTrigger((n) => n + 1) })
   if (onEdit) menuItems.push({ label: 'Edit fixture…', detail: 'Channels, roles and labels', onSelect: onEdit })
   if (onRemoveFromGroup) menuItems.push({ label: 'Remove from group', detail: 'The fixture stays on the board', onSelect: onRemoveFromGroup })
-  if (onDelete) menuItems.push({ label: 'Delete fixture', danger: true, onSelect: onDelete })
+  if (onDelete) menuItems.push({ label: 'Remove from Custom', detail: 'Keeps its name; add it back from +', onSelect: onDelete })
 
   const fixtureMenu = <CardMenu label={`${fixture.name || 'Fixture'} actions`} items={menuItems} />
 

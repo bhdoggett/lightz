@@ -49,7 +49,8 @@ type FixtureDraft = {
 interface Props {
   templates: FixtureTemplate[]
   existingFixtures: Fixture[]
-  onApply: (fixtures: Fixture[]) => void
+  /** New fixtures, and ids of fixtures removed from Custom to add back. */
+  onApply: (fixtures: Fixture[], restoreIds: string[]) => void
   onTemplateSave: (template: FixtureTemplate) => void
   onTemplateDelete: (id: string) => void
   onClose: () => void
@@ -58,6 +59,7 @@ interface Props {
 export function AddMultiChannelFixturesModal({ templates, existingFixtures, onApply, onTemplateSave, onTemplateDelete, onClose }: Props) {
   const [universe, setUniverse] = useState<0 | 1>(0)
   const [drafts, setDrafts] = useState<FixtureDraft[]>([])
+  const [restoring, setRestoring] = useState<Set<string>>(new Set())
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [toastDraftId, setToastDraftId] = useState<string | null>(null)
   const colorIndexRef = useRef(0)
@@ -95,9 +97,20 @@ export function AddMultiChannelFixturesModal({ templates, existingFixtures, onAp
   const switchUniverse = (u: 0 | 1) => {
     setUniverse(u)
     setDrafts([])
+    setRestoring(new Set())
   }
 
   const handleCellClick = (ch: number) => {
+    const saved = owners.get(ch)
+    if (saved?.hidden) {
+      setRestoring((prev) => {
+        const next = new Set(prev)
+        if (next.has(saved.fixtureId)) next.delete(saved.fixtureId)
+        else next.add(saved.fixtureId)
+        return next
+      })
+      return
+    }
     const owner = drafts.find((d) => d.startChannel === ch)
     if (owner) {
       setDrafts(drafts.filter((d) => d.draftId !== owner.draftId))
@@ -164,7 +177,8 @@ export function AddMultiChannelFixturesModal({ templates, existingFixtures, onAp
         info ? styles.claimed : '',
         info?.isStart ? styles.start : '',
         info ? gridStyles.noHover : '',
-        !info && isSavedUsed ? gridStyles.unavailable : '',
+        !info && owner?.hidden ? (restoring.has(owner.fixtureId) ? gridStyles.selected : gridStyles.restorable) : '',
+        !info && isSavedUsed && !owner?.hidden ? gridStyles.unavailable : '',
       ].filter(Boolean).join(' '),
       style: info ? { '--draft-color': info.draft.color } as React.CSSProperties : undefined,
       title: info?.isStart ? `Channel ${ch} — click to remove` :
@@ -186,7 +200,8 @@ export function AddMultiChannelFixturesModal({ templates, existingFixtures, onAp
     updateDraft(draft.draftId, { templateName: '' })
   }
 
-  const canApply = drafts.length > 0 && drafts.every((d) => d.name.trim().length > 0 && d.channels.length > 0)
+  const total = drafts.length + restoring.size
+  const canApply = total > 0 && drafts.every((d) => d.name.trim().length > 0 && d.channels.length > 0)
 
   const handleApply = () => {
     if (!canApply) return
@@ -208,7 +223,7 @@ export function AddMultiChannelFixturesModal({ templates, existingFixtures, onAp
         channels: fixtureChannels,
       }
     })
-    onApply(fixtures)
+    onApply(fixtures, [...restoring])
     onClose()
   }
 
@@ -222,7 +237,7 @@ export function AddMultiChannelFixturesModal({ templates, existingFixtures, onAp
         <div className={styles.footer}>
           <button className={styles.cancelBtn} onClick={onClose}>Cancel</button>
           <button className={styles.addBtn} disabled={!canApply} onClick={handleApply}>
-            {drafts.length > 1 ? `Add ${drafts.length} Fixtures` : 'Add Fixture'}
+            {total > 1 ? `Add ${total} Fixtures` : 'Add Fixture'}
           </button>
         </div>
       }
@@ -235,7 +250,7 @@ export function AddMultiChannelFixturesModal({ templates, existingFixtures, onAp
         </div>
 
         <ChannelGrid
-          label="Click a free channel to start a fixture"
+          label="Click a free channel to start a fixture, or a dashed one to add it back"
           onCellClick={handleCellClick}
           getCell={getCell}
         />

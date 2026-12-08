@@ -16,8 +16,11 @@ export function getUsedChannels(fixtures: Fixture[], universe: 0 | 1, excludeId?
 }
 
 export interface ChannelOwner {
+  fixtureId: string
   fixtureName: string
   channelLabel?: string
+  /** The fixture was removed from the Custom tab and can be added back. */
+  hidden?: boolean
 }
 
 /** Which saved fixture uses each channel of a universe, for labelling channel grids. */
@@ -27,10 +30,12 @@ export function getChannelOwners(fixtures: Fixture[], universe: 0 | 1, excludeId
     if (f.id === excludeId) continue
     if (f.channels) {
       for (const c of f.channels) {
-        if (c.universe === universe) owners.set(c.channel, { fixtureName: f.name, channelLabel: c.label || undefined })
+        if (c.universe === universe) {
+          owners.set(c.channel, { fixtureId: f.id, fixtureName: f.name, channelLabel: c.label || undefined, hidden: f.hidden || undefined })
+        }
       }
     } else if (f.universe === universe) {
-      owners.set(f.channel, { fixtureName: f.name })
+      owners.set(f.channel, { fixtureId: f.id, fixtureName: f.name, hidden: f.hidden || undefined })
     }
   }
   return owners
@@ -39,7 +44,8 @@ export function getChannelOwners(fixtures: Fixture[], universe: 0 | 1, excludeId
 /** Tooltip for a channel that a saved fixture already uses. */
 export function describeOwner(ch: number, owner: ChannelOwner): string {
   const label = owner.channelLabel ? ` (${owner.channelLabel})` : ''
-  return `Channel ${ch}: ${owner.fixtureName}${label}, in use`
+  const state = owner.hidden ? 'removed from Custom, click to add back' : 'in use'
+  return `Channel ${ch}: ${owner.fixtureName}${label}, ${state}`
 }
 
 export function isStartChannelAvailable(start: number, count: number, used: Set<number>): boolean {

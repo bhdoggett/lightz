@@ -145,13 +145,13 @@ describe('orderAfterUngroup', () => {
 
 describe('describeRemoval', () => {
   it('describes what was done', () => {
-    expect(describeRemoval(1, 0)).toBe('Deleted 1 fixture')
+    expect(describeRemoval(1, 0)).toBe('Removed 1 fixture')
     expect(describeRemoval(0, 2)).toBe('Ungrouped 2 groups')
-    expect(describeRemoval(3, 1)).toBe('Ungrouped 1 group, deleted 3 fixtures')
+    expect(describeRemoval(3, 1)).toBe('Ungrouped 1 group, removed 3 fixtures')
   })
 
   it('describes what is about to happen', () => {
-    expect(describeRemoval(2, 1, 'todo')).toBe('Ungroup 1 group, delete 2 fixtures')
+    expect(describeRemoval(2, 1, 'todo')).toBe('Ungroup 1 group, remove 2 fixtures')
   })
 })
 

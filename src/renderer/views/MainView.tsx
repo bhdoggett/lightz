@@ -99,14 +99,14 @@ export function computeClickSelection(
 }
 
 export interface RemovalPlan {
-  /** Fixtures to delete. */
+  /** Fixtures to remove from the Custom tab. */
   fixtureIds: string[]
   /** Groups to remove. Their fixtures are kept and return to the board. */
   groupIds: string[]
 }
 
-// Removing a group never deletes what is in it: selected groups are
-// ungrouped, and only individually selected fixtures are deleted.
+// Removing a group never removes what is in it: selected groups are
+// ungrouped, and only individually selected fixtures leave the Custom tab.
 export function computeRemovalPlan(
   selectedIds: Set<string>,
   fixtures: Fixture[],
@@ -128,10 +128,10 @@ export function orderAfterUngroup(order: string[], removedGroups: Group[]): stri
   return order.flatMap((id) => byId.get(id)?.fixtureIds ?? [id])
 }
 
-// "Ungrouped 1 group, deleted 2 fixtures" (done) or "Ungroup 1 group, delete
+// "Ungrouped 1 group, removed 2 fixtures" (done) or "Ungroup 1 group, remove
 // 2 fixtures" (about to happen, for the Remove button's tooltip).
 export function describeRemoval(fixtureCount: number, groupCount: number, tense: 'done' | 'todo' = 'done'): string {
-  const [ungroup, del] = tense === 'done' ? ['ungrouped', 'deleted'] : ['ungroup', 'delete']
+  const [ungroup, del] = tense === 'done' ? ['ungrouped', 'removed'] : ['ungroup', 'remove']
   const parts: string[] = []
   if (groupCount > 0) parts.push(`${ungroup} ${groupCount} group${groupCount === 1 ? '' : 's'}`)
   if (fixtureCount > 0) parts.push(`${del} ${fixtureCount} fixture${fixtureCount === 1 ? '' : 's'}`)
@@ -344,11 +344,20 @@ export function MainView({
     setEditingFixture(null)
   }, [fixtures, api, onFixturesChange])
 
-  const handleCreateFixtures = useCallback(async (newFixtures: Fixture[]) => {
+  // Brings fixtures removed from the Custom tab back, with their name and id.
+  const restoreFixtures = useCallback(async (ids: string[]): Promise<Fixture[]> => {
+    const restored = await Promise.all(
+      fixtures.filter((f) => ids.includes(f.id)).map((f) => api.updateFixture({ ...f, hidden: false }))
+    )
+    return fixtures.map((f) => restored.find((r) => r.id === f.id) ?? f)
+  }, [fixtures, api])
+
+  const handleCreateFixtures = useCallback(async (newFixtures: Fixture[], restoreIds: string[] = []) => {
+    const base = await restoreFixtures(restoreIds)
     const saved = await Promise.all(newFixtures.map((f) => api.updateFixture(f)))
-    onFixturesChange([...fixtures, ...saved])
+    onFixturesChange([...base, ...saved])
     setAddingMultiChannelFixtures(false)
-  }, [fixtures, api, onFixturesChange])
+  }, [restoreFixtures, api, onFixturesChange])
 
   const handleSaveTemplate = useCallback(async (template: FixtureTemplate) => {
     const updated = await api.saveFixtureTemplate(template)
@@ -449,11 +458,12 @@ export function MainView({
     onScenesChange(reordered)
   }, [api, onScenesChange])
 
-  const handleAddSingleChannelFixtures = useCallback(async (toAdd: Fixture[]) => {
+  const handleAddSingleChannelFixtures = useCallback(async (toAdd: Fixture[], restoreIds: string[] = []) => {
+    const base = await restoreFixtures(restoreIds)
     const added = await Promise.all(toAdd.map((f) => api.updateFixture(f)))
-    onFixturesChange([...fixtures, ...added])
+    onFixturesChange([...base, ...added])
     setAddingFixtures(false)
-  }, [fixtures, api, onFixturesChange])
+  }, [restoreFixtures, api, onFixturesChange])
 
   // An empty name keeps the old one; deleting is an explicit menu action.
   const handleFixtureRename = useCallback(async (fixture: Fixture, name: string) => {
@@ -500,10 +510,14 @@ export function MainView({
   const [collapsedMultiFixtures, setCollapsedMultiFixtures] = useState<Set<string>>(new Set())
   const toggleSection = (key: string) => setSectionsCollapsed((prev) => ({ ...prev, [key]: !prev[key] }))
 
+  // Fixtures shown on the Custom tab. Hidden ones keep their name and
+  // channels (the Full tab still shows them) and can be added back.
+  const customFixtures = useMemo(() => fixtures.filter((f) => !f.hidden), [fixtures])
+
   // Derived unified section order (groups + ungrouped fixtures)
   const sectionOrder = useMemo(
-    () => deriveSectionOrder(storedOrder, fixtures, groups),
-    [storedOrder, fixtures, groups]
+    () => deriveSectionOrder(storedOrder, customFixtures, groups),
+    [storedOrder, customFixtures, groups]
   )
 
   const handleItemSelect = useCallback((id: string, e: React.MouseEvent) => {
@@ -517,11 +531,11 @@ export function MainView({
     return sectionOrder.map((id) => {
       const group = groups.find((g) => g.id === id)
       if (group) return { id, kind: 'group' as const, group }
-      const fixture = fixtures.find((f) => f.id === id)
+      const fixture = customFixtures.find((f) => f.id === id)
       if (fixture) return { id, kind: 'fixture' as const, fixture }
       return null
     }).filter((item): item is NonNullable<typeof item> => item !== null)
-  }, [sectionOrder, groups, fixtures])
+  }, [sectionOrder, groups, customFixtures])
 
   const handleExpandAll = useCallback(() => {
     setCollapsedGroups(new Set())
@@ -597,9 +611,9 @@ export function MainView({
   }, [sectionItems, insertIndex, containerProps, groups, handleSaveGroup, onSectionReorder, api])
 
   // ── Removal with undo ──────────────────────────────────────────────────
-  // Every removal snapshots fixtures, groups and order first. Undo puts back
-  // what is missing (same ids, so scenes still find their values) and
-  // restores group membership and order.
+  // Removing a fixture from the Custom tab hides it; it is never deleted, so
+  // it keeps its name and id (scenes still find their values). Every removal
+  // snapshots fixtures, groups and order first, and undo restores them.
   const [undoEntry, setUndoEntry] = useState<UndoEntry | null>(null)
   const latest = useRef({ fixtures, groups, sectionOrder })
   latest.current = { fixtures, groups, sectionOrder }
@@ -612,19 +626,21 @@ export function MainView({
     const { fixtures: curFixtures, groups: curGroups, sectionOrder: curOrder } = latest.current
     const snapshot: UndoEntry = { message, fixtures: curFixtures, groups: curGroups, order: curOrder }
     const removedGroups = curGroups.filter((g) => groupIds.includes(g.id))
-    const deleted = new Set(fixtureIds)
+    const removed = new Set(fixtureIds)
 
-    await Promise.all(fixtureIds.map((id) => api.deleteFixture(id)))
+    const hidden = await Promise.all(
+      curFixtures.filter((f) => removed.has(f.id)).map((f) => api.updateFixture({ ...f, hidden: true }))
+    )
     await Promise.all(groupIds.map((id) => api.deleteGroup(id)))
     let nextGroups = curGroups.filter((g) => !groupIds.includes(g.id))
-    // Drop deleted fixtures from the groups that remain, so no stale ids linger.
+    // Take removed fixtures out of the groups that remain.
     for (const g of nextGroups) {
-      if (g.fixtureIds.some((id) => deleted.has(id))) {
-        nextGroups = await api.saveGroup({ ...g, fixtureIds: g.fixtureIds.filter((id) => !deleted.has(id)) })
+      if (g.fixtureIds.some((id) => removed.has(id))) {
+        nextGroups = await api.saveGroup({ ...g, fixtureIds: g.fixtureIds.filter((id) => !removed.has(id)) })
       }
     }
-    const nextFixtures = curFixtures.filter((f) => !deleted.has(f.id))
-    const nextOrder = orderAfterUngroup(curOrder, removedGroups).filter((id) => !deleted.has(id))
+    const nextFixtures = curFixtures.map((f) => hidden.find((h) => h.id === f.id) ?? f)
+    const nextOrder = orderAfterUngroup(curOrder, removedGroups).filter((id) => !removed.has(id))
 
     onFixturesChange(nextFixtures)
     onGroupsChange(nextGroups)
@@ -636,7 +652,7 @@ export function MainView({
       return n
     })
     setSelection((prev) => {
-      const next = new Set([...prev.selected].filter((id) => !deleted.has(id) && !groupIds.includes(id)))
+      const next = new Set([...prev.selected].filter((id) => !removed.has(id) && !groupIds.includes(id)))
       return next.size === prev.selected.size ? prev : { ...prev, selected: next }
     })
     setUndoEntry(snapshot)
@@ -648,9 +664,16 @@ export function MainView({
     setUndoEntry(null)
     const { fixtures: curFixtures, groups: curGroups } = latest.current
 
-    const missing = entry.fixtures.filter((f) => !curFixtures.some((c) => c.id === f.id))
-    const restored = await Promise.all(missing.map((f) => api.updateFixture(f)))
-    const nextFixtures = [...curFixtures, ...restored]
+    // Put back fixtures that are gone or whose Custom visibility changed.
+    const changed = entry.fixtures.filter((f) => {
+      const cur = curFixtures.find((c) => c.id === f.id)
+      return !cur || !!cur.hidden !== !!f.hidden
+    })
+    const restored = await Promise.all(changed.map((f) => api.updateFixture(f)))
+    const nextFixtures = [
+      ...curFixtures.map((c) => restored.find((r) => r.id === c.id) ?? c),
+      ...restored.filter((r) => !curFixtures.some((c) => c.id === r.id)),
+    ]
 
     let nextGroups = curGroups
     for (const g of entry.groups) {
@@ -685,17 +708,17 @@ export function MainView({
     const group = groups.find((g) => g.id === groupId)
     if (!group) return
     const n = group.fixtureIds.length
-    return removeItems(group.fixtureIds, [groupId], `Deleted "${group.name}" and ${n} fixture${n === 1 ? '' : 's'}`)
+    return removeItems(group.fixtureIds, [groupId], `Removed "${group.name}" and ${n} fixture${n === 1 ? '' : 's'}`)
   }, [groups, removeItems])
 
   const handleDeleteFixture = useCallback((fixture: Fixture) => {
-    return removeItems([fixture.id], [], `Deleted "${fixture.name}"`)
+    return removeItems([fixture.id], [], `Removed "${fixture.name}" from Custom`)
   }, [removeItems])
 
   const handleRemoveSelected = useCallback(() => {
-    const plan = computeRemovalPlan(selection.selected, fixtures, groups)
+    const plan = computeRemovalPlan(selection.selected, customFixtures, groups)
     return removeItems(plan.fixtureIds, plan.groupIds, describeRemoval(plan.fixtureIds.length, plan.groupIds.length))
-  }, [selection, fixtures, groups, removeItems])
+  }, [selection, customFixtures, groups, removeItems])
 
   // Takes a fixture out of its group and puts it on the board right after it.
   const handleRemoveFromGroup = useCallback(async (fixture: Fixture) => {
@@ -710,8 +733,8 @@ export function MainView({
   }, [groups, fixtures, handleSaveGroup, onSectionReorder, api])
 
   const selectionPlan = useMemo(
-    () => computeRemovalPlan(selection.selected, fixtures, groups),
-    [selection, fixtures, groups]
+    () => computeRemovalPlan(selection.selected, customFixtures, groups),
+    [selection, customFixtures, groups]
   )
 
   return (
@@ -1044,7 +1067,7 @@ export function MainView({
         >
           <GroupEditor
             groups={groups}
-            fixtures={fixtures}
+            fixtures={customFixtures}
             editing={editingGroupId === 'new' ? null : groups.find((g) => g.id === editingGroupId) ?? null}
             onSave={async (group) => { await handleSaveGroup(group); setEditingGroupId(null) }}
             onDelete={async (id) => { setEditingGroupId(null); await handleUngroup(id) }}

@@ -106,7 +106,7 @@ export function GroupCard({
   menuItems.push({ label: 'Edit group…', detail: 'Name, color and fixtures', onSelect: onEdit })
   if (onUngroup) menuItems.push({ label: 'Ungroup', detail: 'Removes the group; its fixtures stay', onSelect: onUngroup })
   if (onDeleteWithFixtures && fixtures.length > 0) {
-    menuItems.push({ label: 'Delete group and fixtures', detail: `Also deletes ${fixtureCount}`, danger: true, onSelect: onDeleteWithFixtures })
+    menuItems.push({ label: 'Remove group and fixtures', detail: `Also removes ${fixtureCount} from Custom`, danger: true, onSelect: onDeleteWithFixtures })
   }
 
   const {

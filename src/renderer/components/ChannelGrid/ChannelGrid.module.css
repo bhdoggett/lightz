@@ -67,3 +67,11 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* A fixture removed from the Custom tab: its channels are still taken, but
+   clicking adds the fixture back. */
+.cell.restorable {
+  border-style: dashed;
+  border-color: var(--border-default);
+  color: var(--text-secondary);
+}

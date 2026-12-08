@@ -8,7 +8,8 @@ import gridStyles from '../ChannelGrid/ChannelGrid.module.css'
 
 interface Props {
   existingFixtures: Fixture[]
-  onApply: (toAdd: Fixture[]) => void
+  /** New fixtures, and ids of fixtures removed from Custom to add back. */
+  onApply: (toAdd: Fixture[], restoreIds: string[]) => void
   onClose: () => void
 }
 
@@ -34,6 +35,7 @@ export function AddSingleChannelFixturesModal({ existingFixtures, onApply, onClo
   const [rangeInput, setRangeInput] = useState('')
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [names, setNames] = useState<Record<number, string>>({})
+  const [restoring, setRestoring] = useState<Set<string>>(new Set())
 
   const usedChannels = getUsedChannels(existingFixtures, universe)
   const owners = getChannelOwners(existingFixtures, universe)
@@ -42,25 +44,45 @@ export function AddSingleChannelFixturesModal({ existingFixtures, onApply, onClo
     setUniverse(u)
     setSelected(new Set())
     setNames({})
+    setRestoring(new Set())
     setRangeInput('')
   }
 
   const toggleChannel = useCallback((ch: number) => {
+    const owner = owners.get(ch)
+    if (owner?.hidden) {
+      setRestoring((prev) => {
+        const next = new Set(prev)
+        if (next.has(owner.fixtureId)) next.delete(owner.fixtureId)
+        else next.add(owner.fixtureId)
+        return next
+      })
+      return
+    }
     if (usedChannels.has(ch)) return
     setSelected((prev) => {
       const next = new Set(prev)
       if (next.has(ch)) { next.delete(ch) } else { next.add(ch) }
       return next
     })
-  }, [usedChannels])
+  }, [usedChannels, owners])
 
   const applyRange = () => {
-    const channels = parseRange(rangeInput).filter((ch) => !usedChannels.has(ch))
-    setSelected(new Set(channels))
+    const picked = parseRange(rangeInput)
+    setSelected(new Set(picked.filter((ch) => !usedChannels.has(ch))))
+    const hiddenIds = picked.map((ch) => owners.get(ch)).filter((o) => o?.hidden).map((o) => o!.fixtureId)
+    setRestoring(new Set(hiddenIds))
   }
 
   const getCell = (ch: number): ChannelCell => {
     const owner = owners.get(ch)
+    if (owner?.hidden) {
+      return {
+        className: restoring.has(owner.fixtureId) ? gridStyles.selected : gridStyles.restorable,
+        title: describeOwner(ch, owner),
+        name: owner.fixtureName,
+      }
+    }
     if (owner) return { className: gridStyles.unavailable, title: describeOwner(ch, owner), name: owner.fixtureName }
     const isSelected = selected.has(ch)
     return {
@@ -80,8 +102,10 @@ export function AddSingleChannelFixturesModal({ existingFixtures, onApply, onClo
       universe,
       type: 'dimmer',
     }))
-    onApply(toAdd)
+    onApply(toAdd, [...restoring])
   }
+
+  const total = sortedSelected.length + restoring.size
 
   return (
     <Modal
@@ -92,8 +116,8 @@ export function AddSingleChannelFixturesModal({ existingFixtures, onApply, onClo
       footer={
         <div className={styles.footer}>
           <button className={styles.cancelBtn} onClick={onClose}>Cancel</button>
-          <button className={styles.addBtn} disabled={sortedSelected.length === 0} onClick={handleApply}>
-            {sortedSelected.length > 1 ? `Add ${sortedSelected.length} Fixtures` : 'Add Fixture'}
+          <button className={styles.addBtn} disabled={total === 0} onClick={handleApply}>
+            {total > 1 ? `Add ${total} Fixtures` : 'Add Fixture'}
           </button>
         </div>
       }
@@ -119,7 +143,7 @@ export function AddSingleChannelFixturesModal({ existingFixtures, onApply, onClo
         </div>
 
         <ChannelGrid
-          label="Click a free channel to add a fixture"
+          label="Click a free channel to add a fixture, or a dashed one to add it back"
           onCellClick={toggleChannel}
           getCell={getCell}
         />

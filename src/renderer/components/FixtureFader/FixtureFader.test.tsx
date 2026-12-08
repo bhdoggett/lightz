@@ -56,12 +56,12 @@ describe('FixtureFader', () => {
     expect(screen.getByTestId('fader-footer-filler')).toBeInTheDocument()
   })
 
-  it('replaces the filler with a menu when the fixture can be deleted', () => {
+  it('replaces the filler with a menu when the fixture can be removed', () => {
     const onDelete = vi.fn()
     render(<FixtureFader channel={5} name="Chandelier L" value={0} onChange={vi.fn()} onDelete={onDelete} />)
     expect(screen.queryByTestId('fader-footer-filler')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Chandelier L actions' }))
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete fixture' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /Remove from Custom/ }))
     expect(onDelete).toHaveBeenCalled()
   })
 

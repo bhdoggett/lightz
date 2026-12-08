@@ -35,7 +35,7 @@ export function FixtureFader({
   const menuItems: CardMenuItem[] = []
   if (onRename) menuItems.push({ label: 'Rename', onSelect: () => setRenameTrigger((n) => n + 1) })
   if (onRemoveFromGroup) menuItems.push({ label: 'Remove from group', detail: 'The fixture stays on the board', onSelect: onRemoveFromGroup })
-  if (onDelete) menuItems.push({ label: 'Delete fixture', danger: true, onSelect: onDelete })
+  if (onDelete) menuItems.push({ label: 'Remove from Custom', detail: 'Keeps its name; add it back from +', onSelect: onDelete })
 
   return (
     <FaderCard variant={standalone ? 'bordered' : 'none'} className={styles.wrapper}>
