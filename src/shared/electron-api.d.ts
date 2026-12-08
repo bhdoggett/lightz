@@ -1,4 +1,4 @@
-import type { Fixture, Config, Scene, SaveSceneArgs, SetChannelArgs, DmxStatus, UpdateSceneArgs, Group, GroupChannelOverride, ShowInfo, FixtureTemplate } from './types'
+import type { Fixture, Config, Scene, SaveSceneArgs, SetChannelArgs, DmxStatus, UpdateSceneArgs, Group, GroupChannelOverride, ShowInfo, FixtureTemplate, UpdateStatus } from './types'
 
 declare global {
   interface Window {
@@ -37,6 +37,9 @@ declare global {
       loadNamedShow: (name: string) => Promise<Config>
       deleteNamedShow: (name: string) => Promise<ShowInfo[]>
       openExternal: (url: string) => Promise<void>
+      getUpdateStatus: () => Promise<UpdateStatus>
+      installUpdate: () => Promise<void>
+      onUpdateStatus: (cb: (status: UpdateStatus) => void) => void
 
       onMenuNewShow: (cb: () => void) => void
       onMenuSaveShow: (cb: () => void) => void

@@ -255,6 +255,32 @@
   text-decoration: underline;
 }
 
+.updateText {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.updateAction {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-2);
+  cursor: pointer;
+}
+
+.updateAction:hover {
+  background: var(--accent-hover);
+}
+
+.updateAction:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .updateDismiss {
   background: none;
   border: none;

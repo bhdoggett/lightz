@@ -109,3 +109,13 @@ export const GROUP_COLORS = [
   '#3b82f6', '#ec4899', '#8b5cf6', '#14b8a6',
   '#f97316', '#6b7280',
 ] as const
+
+// Auto-update progress, sent from the main process to the renderer.
+// 'unsupported' means this build can't update itself (web demo, dev build),
+// so the renderer falls back to linking to the release page.
+export type UpdateStatus =
+  | { state: 'unsupported' }
+  | { state: 'idle' }
+  | { state: 'downloading'; version: string; percent: number }
+  | { state: 'ready'; version: string }
+  | { state: 'error'; message: string }

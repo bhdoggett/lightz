@@ -43,7 +43,7 @@ export function App({ dmxState: externalDmxState, isDemo = false }: AppProps) {
   const [vizPopped, setVizPopped] = useState(false)
   const [aboutModalOpen, setAboutModalOpen] = useState(false)
   const [vizExpanded, setVizExpanded] = useState(false)
-  const { update, dismiss: dismissUpdate } = useUpdateCheck(APP_VERSION)
+  const { update, dismiss: dismissUpdate, install: installUpdate } = useUpdateCheck(APP_VERSION)
 
   useEffect(() => {
     return () => {
@@ -257,11 +257,40 @@ export function App({ dmxState: externalDmxState, isDemo = false }: AppProps) {
       </header>
 
       {update && (
-        <div className={styles.updateBanner}>
-          <button className={styles.updateLink} onClick={() => api.openExternal(update.url)}>
-            v{update.latestVersion} available — view release
-          </button>
-          <button className={styles.updateDismiss} onClick={dismissUpdate} title="Dismiss">×</button>
+        <div className={styles.updateBanner} role="status">
+          {update.kind === 'link' && (
+            <button className={styles.updateLink} onClick={() => api.openExternal(update.url)}>
+              v{update.version} available — view release
+            </button>
+          )}
+          {update.kind === 'downloading' && (
+            <span className={styles.updateText}>Downloading v{update.version}… {update.percent}%</span>
+          )}
+          {update.kind === 'ready' && (
+            <>
+              <span className={styles.updateText}>
+                v{update.version} is ready.{' '}
+                {dirty && !currentShowName
+                  ? 'Save your show first, then restart.'
+                  : 'Restart to update, or it installs when you quit.'}
+              </span>
+              {dirty && !currentShowName ? (
+                <button className={styles.updateAction} onClick={() => setShowsOpen(true)}>Save show…</button>
+              ) : (
+                <button
+                  className={styles.updateAction}
+                  disabled={saving}
+                  onClick={async () => {
+                    if (dirty && currentShowName) await handleSaveCurrent()
+                    await installUpdate()
+                  }}
+                >
+                  {dirty ? 'Save and restart' : 'Restart now'}
+                </button>
+              )}
+            </>
+          )}
+          <button className={styles.updateDismiss} onClick={dismissUpdate} title="Dismiss" aria-label="Dismiss">×</button>
         </div>
       )}
       <div className={styles.content}>

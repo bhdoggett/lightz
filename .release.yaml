@@ -13,7 +13,13 @@ localBuild:
   # Output goes to stderr because a failed step reports only stderr's tail,
   # and electron-builder prints its errors on stdout.
   command: "{ npm run build:mac && sh scripts/notarize-dmgs.sh; } 1>&2"
-  assetGlobs: ["dist-electron/*.dmg"]
+  # The zips, their blockmaps and latest-mac.yml are what the in-app updater
+  # downloads (electron/updater.ts); the dmgs are for first installs.
+  assetGlobs:
+    - "dist-electron/*.dmg"
+    - "dist-electron/*-mac.zip"
+    - "dist-electron/*-mac.zip.blockmap"
+    - "dist-electron/latest-mac.yml"
   env:
     # electron-builder 24 reads APPLE_API_KEY as the path to the .p8 and
     # APPLE_API_KEY_ID as the key ID (Up and Running's Tauri build differs).
@@ -36,6 +42,11 @@ notes: release
 expectedAssets:
   - "Lightz-{version}-arm64.dmg"
   - "Lightz-{version}.dmg"
+  - "Lightz-{version}-arm64-mac.zip"
+  - "Lightz-{version}-mac.zip"
+  - "Lightz-{version}-arm64-mac.zip.blockmap"
+  - "Lightz-{version}-mac.zip.blockmap"
+  - "latest-mac.yml"
 installNote: |
   Lightz is signed and notarized by Apple. Download the dmg for your Mac
   (`arm64` for Apple silicon, the other for Intel), open it, and drag Lightz to
