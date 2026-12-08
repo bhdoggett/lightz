@@ -60,6 +60,39 @@ export function deriveSectionOrder(
   return [...known, ...missing]
 }
 
+export type ChannelRenameAction =
+  | { kind: 'none' }
+  | { kind: 'delete'; id: string }
+  | { kind: 'save'; fixture: Fixture }
+
+// Full tab rename. On a multi-channel fixture's channel it edits only that
+// channel's label, so it never puts a second fixture on the channel. On any
+// other channel the name is a single-channel fixture's name: naming creates
+// or renames it, and clearing the name deletes it.
+export function planChannelRename(
+  fixtures: Fixture[],
+  universe: 0 | 1,
+  channel: number,
+  name: string,
+): ChannelRenameAction {
+  const isThisChannel = (c: { universe: 0 | 1; channel: number }) => c.universe === universe && c.channel === channel
+  const multi = fixtures.find((f) => f.channels?.some(isThisChannel))
+  if (multi) {
+    return {
+      kind: 'save',
+      fixture: { ...multi, channels: multi.channels!.map((c) => isThisChannel(c) ? { ...c, label: name } : c) },
+    }
+  }
+  const existing = fixtures.find((f) => !f.channels && isThisChannel(f))
+  if (!name) return existing ? { kind: 'delete', id: existing.id } : { kind: 'none' }
+  return {
+    kind: 'save',
+    fixture: existing
+      ? { ...existing, name }
+      : { id: crypto.randomUUID(), name, channel, universe, type: 'dimmer' },
+  }
+}
+
 export interface SelectionState {
   selected: Set<string>
   lastClickedId: string | null
@@ -473,22 +506,15 @@ export function MainView({
   }, [fixtures, api, onFixturesChange])
 
   const handleChannelRename = useCallback(async (universe: 0 | 1, channel: number, name: string) => {
-    const existing = fixtures.find((f) => f.universe === universe && f.channel === channel)
-    if (!name) {
-      if (existing) {
-        await api.deleteFixture(existing.id)
-        onFixturesChange(fixtures.filter((f) => f.id !== existing.id))
-      }
-      return
-    }
-    const fixtureToSave: Fixture = existing
-      ? { ...existing, name }
-      : { id: crypto.randomUUID(), name, channel, universe, type: 'dimmer' }
-    const saved = await api.updateFixture(fixtureToSave)
-    if (existing) {
-      onFixturesChange(fixtures.map((f) => f.id === saved.id ? saved : f))
-    } else {
-      onFixturesChange([...fixtures, saved])
+    const action = planChannelRename(fixtures, universe, channel, name)
+    if (action.kind === 'delete') {
+      await api.deleteFixture(action.id)
+      onFixturesChange(fixtures.filter((f) => f.id !== action.id))
+    } else if (action.kind === 'save') {
+      const saved = await api.updateFixture(action.fixture)
+      onFixturesChange(fixtures.some((f) => f.id === saved.id)
+        ? fixtures.map((f) => f.id === saved.id ? saved : f)
+        : [...fixtures, saved])
     }
   }, [fixtures, api, onFixturesChange])
 

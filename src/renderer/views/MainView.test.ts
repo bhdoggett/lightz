@@ -1,4 +1,4 @@
-import { deriveSectionOrder, computeClickSelection, computeRemovalPlan, insertAt, orderAfterUngroup, describeRemoval } from './MainView'
+import { deriveSectionOrder, computeClickSelection, computeRemovalPlan, insertAt, orderAfterUngroup, describeRemoval, planChannelRename } from './MainView'
 import type { Fixture, Group } from '../../shared/types'
 import type { SelectionState } from './MainView'
 
@@ -184,3 +184,42 @@ describe('insertAt', () => {
     expect(insertAt(['a', 'b'], 'c', 2)).toEqual(['a', 'b', 'c'])
   })
 })
+
+describe('planChannelRename', () => {
+  const wash: Fixture = {
+    id: 'w', name: 'Wash', channel: 10, universe: 0, type: 'dimmer',
+    channels: [
+      { id: 'c1', role: 'red', label: 'Red', channel: 10, universe: 0, linked: true },
+      { id: 'c2', role: 'green', label: 'Green', channel: 11, universe: 0, linked: true },
+    ],
+  }
+  const key: Fixture = { id: 'k', name: 'Key', channel: 5, universe: 0, type: 'dimmer' }
+
+  it('renames only the channel label on a multi-channel fixture, never adding a fixture', () => {
+    const action = planChannelRename([wash, key], 0, 11, 'Lime')
+    expect(action).toEqual({
+      kind: 'save',
+      fixture: { ...wash, channels: [wash.channels![0], { ...wash.channels![1], label: 'Lime' }] },
+    })
+  })
+
+  it('treats the first channel of a multi-channel fixture the same way', () => {
+    const action = planChannelRename([wash], 0, 10, 'Crimson')
+    expect(action.kind === 'save' && action.fixture.name).toBe('Wash')
+    expect(action.kind === 'save' && action.fixture.channels![0].label).toBe('Crimson')
+  })
+
+  it('clearing a multi-channel label keeps the fixture', () => {
+    const action = planChannelRename([wash], 0, 11, '')
+    expect(action.kind).toBe('save')
+  })
+
+  it('renames, creates and deletes single-channel fixtures', () => {
+    expect(planChannelRename([key], 0, 5, 'Key Light')).toEqual({ kind: 'save', fixture: { ...key, name: 'Key Light' } })
+    expect(planChannelRename([key], 0, 5, '')).toEqual({ kind: 'delete', id: 'k' })
+    expect(planChannelRename([key], 0, 6, '')).toEqual({ kind: 'none' })
+    const created = planChannelRename([key], 1, 5, 'Spot')
+    expect(created.kind === 'save' && created.fixture).toMatchObject({ name: 'Spot', channel: 5, universe: 1, type: 'dimmer' })
+  })
+})
+

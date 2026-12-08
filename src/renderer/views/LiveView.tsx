@@ -11,14 +11,34 @@ interface Props {
   onRename: (universe: 0 | 1, channel: number, name: string) => void
 }
 
+interface ChannelName {
+  label: string
+  /** For a multi-channel fixture, the channel's own label to edit. */
+  renameValue?: string
+}
+
 export function LiveView({ fixtures, getChannel, setChannel, onRename }: Props) {
   const api = useApi()
   const [collapsed, setCollapsed] = useState<Record<0 | 1, boolean>>({ 0: false, 1: false })
 
-  const fixtureByChannel = useMemo(() => {
-    const map: Record<0 | 1, Record<number, Fixture>> = { 0: {}, 1: {} }
+  // What each channel is called. A single-channel fixture's name is its
+  // channel's name. Each channel of a multi-channel fixture shows
+  // "Label · Fixture" (label first, as the column is narrow), and renaming
+  // it edits only that channel's label.
+  const nameByChannel = useMemo(() => {
+    const map: Record<0 | 1, Record<number, ChannelName>> = { 0: {}, 1: {} }
     for (const f of fixtures) {
-      if (f.universe === 0 || f.universe === 1) map[f.universe][f.channel] = f
+      if (f.channels) {
+        for (const c of f.channels) {
+          if (c.universe !== 0 && c.universe !== 1) continue
+          map[c.universe][c.channel] = {
+            label: c.label ? `${c.label} · ${f.name}` : f.name,
+            renameValue: c.label,
+          }
+        }
+      } else if (f.universe === 0 || f.universe === 1) {
+        map[f.universe][f.channel] = { label: f.name }
+      }
     }
     return map
   }, [fixtures])
@@ -51,7 +71,8 @@ export function LiveView({ fixtures, getChannel, setChannel, onRename }: Props) 
                   channel={ch}
                   universe={u}
                   value={getChannel(u, ch)}
-                  label={fixtureByChannel[u][ch]?.name}
+                  label={nameByChannel[u][ch]?.label}
+                  renameValue={nameByChannel[u][ch]?.renameValue}
                   onChange={(v) => handleChange(u, ch, v)}
                   onRename={(name) => onRename(u, ch, name)}
                 />

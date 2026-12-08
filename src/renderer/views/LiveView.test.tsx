@@ -64,4 +64,21 @@ describe('LiveView', () => {
     render(<LiveView {...defaultProps} fixtures={fixtures} />)
     expect(screen.getByText('Front Wash')).toBeInTheDocument()
   })
+
+  it('names every channel of a multi-channel fixture, and edits the channel label on rename', async () => {
+    const onRename = vi.fn()
+    const fixtures = [{
+      id: 'w', name: 'Wash', channel: 10, universe: 0 as const, type: 'dimmer' as const,
+      channels: [
+        { id: 'c1', role: 'red' as const, label: 'Red', channel: 10, universe: 0 as const, linked: true },
+        { id: 'c2', role: 'green' as const, label: 'Green', channel: 11, universe: 0 as const, linked: true },
+      ],
+    }]
+    render(<LiveView {...defaultProps} fixtures={fixtures} onRename={onRename} />)
+    expect(screen.getByText('Red · Wash')).toBeInTheDocument()
+    const green = screen.getByText('Green · Wash')
+    await userEvent.click(green)
+    const input = screen.getByTestId('rename-input') as HTMLInputElement
+    expect(input.value).toBe('Green')
+  })
 })

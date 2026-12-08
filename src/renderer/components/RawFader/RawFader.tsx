@@ -9,6 +9,8 @@ interface Props {
   channelLabel?: string
   value: number
   label?: string
+  /** Starting text for the name field, when it differs from label. */
+  renameValue?: string
   onChange: (value: number) => void
   onRename?: (name: string) => void
   fillColor?: string
@@ -22,7 +24,7 @@ interface Props {
 }
 
 export function RawFader({
-  channel, universe, channelLabel, value, label, onChange, onRename, fillColor, groupMultiplier,
+  channel, universe, channelLabel, value, label, renameValue, onChange, onRename, fillColor, groupMultiplier,
   isEditing = false, selected = false, onSelect, dragHandleProps, renameTrigger = 0,
 }: Props) {
   const [editing, setEditing] = useState(false)
@@ -45,7 +47,7 @@ export function RawFader({
 
   useEffect(() => {
     if (renameTrigger === 0 || !onRename) return
-    setDraft(label ?? '')
+    setDraft(renameValue ?? label ?? '')
     setEditing(true)
     // Only a new trigger value opens the field, not label or handler changes.
   }, [renameTrigger])
@@ -55,7 +57,7 @@ export function RawFader({
 
   const startEdit = () => {
     if (!onRename) return
-    setDraft(label ?? '')
+    setDraft(renameValue ?? label ?? '')
     setEditing(true)
   }
 
@@ -189,7 +191,7 @@ export function RawFader({
               </span>
             )}
             {label && (
-              <span className={styles.label} data-testid="raw-fader-label">{label}</span>
+              <span className={styles.label} data-testid="raw-fader-label" title={label}>{label}</span>
             )}
           </>
         )}
