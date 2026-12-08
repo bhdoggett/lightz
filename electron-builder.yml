@@ -10,6 +10,11 @@ mac:
       arch:
         - x64
         - arm64
+    # The auto-updater installs from the zip, not the dmg.
+    - target: zip
+      arch:
+        - x64
+        - arm64
   # Signed with the Developer ID certificate in the login keychain. The
   # "Developer ID Application:" prefix must be left off; electron-builder
   # adds it.
@@ -27,6 +32,13 @@ mac:
   notarize: true
 dmg:
   sign: true
+# Makes electron-builder write latest-mac.yml, which electron-updater reads from
+# the GitHub release to find new versions. Uploading is left to the release
+# workflow (build:mac passes --publish never).
+publish:
+  provider: github
+  owner: bhdoggett
+  repo: lightz
 files:
   - out/**/*
   # serialport ships prebuilds for every platform; keep only the Mac one.

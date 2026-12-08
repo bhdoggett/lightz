@@ -277,6 +277,9 @@ export function createWebApi(callbacks: WebApiCallbacks): LightzApi {
 
     listPorts: async () => [],
     openExternal: async (url) => { window.open(url, '_blank') },
+    getUpdateStatus: async () => ({ state: 'unsupported' }),
+    installUpdate: async () => {},
+    onUpdateStatus: () => {},
 
     onDmxStatus: () => {},
     onDeviceAutoConnected: () => {},

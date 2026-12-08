@@ -1,6 +1,6 @@
 import type {
   Config, Scene, Fixture, Group, SaveSceneArgs, SetChannelArgs,
-  UpdateSceneArgs, GroupChannelOverride, ShowInfo, FixtureTemplate, DmxStatus,
+  UpdateSceneArgs, GroupChannelOverride, ShowInfo, FixtureTemplate, DmxStatus, UpdateStatus,
 } from '../../shared/types'
 
 export interface LightzApi {
@@ -48,6 +48,11 @@ export interface LightzApi {
   // Platform
   listPorts(): Promise<string[]>
   openExternal(url: string): Promise<void>
+  /** Where a self-update stands; 'unsupported' when this build can't update itself. */
+  getUpdateStatus(): Promise<UpdateStatus>
+  /** Restarts into a downloaded update. */
+  installUpdate(): Promise<void>
+  onUpdateStatus(cb: (status: UpdateStatus) => void): void
 
   // Event listeners
   onDmxStatus(cb: (status: DmxStatus) => void): void

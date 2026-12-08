@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { Fixture, SaveSceneArgs, SetChannelArgs, DmxStatus, UpdateSceneArgs, Group, GroupChannelOverride, ShowInfo, FixtureTemplate } from '../../src/shared/types'
+import type { Fixture, SaveSceneArgs, SetChannelArgs, DmxStatus, UpdateSceneArgs, Group, GroupChannelOverride, ShowInfo, FixtureTemplate, UpdateStatus } from '../../src/shared/types'
 
 const api = {
   getConfig: () => ipcRenderer.invoke('config:get'),
@@ -56,6 +56,12 @@ const api = {
   deleteNamedShow: (name: string) => ipcRenderer.invoke('show:deleteNamed', { name }),
 
   openExternal: (url: string) => ipcRenderer.invoke('shell:openExternal', url),
+
+  getUpdateStatus: (): Promise<UpdateStatus> => ipcRenderer.invoke('update:getStatus'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  onUpdateStatus: (cb: (status: UpdateStatus) => void) => {
+    ipcRenderer.on('update:status', (_e, status: UpdateStatus) => cb(status))
+  },
 
   onMenuNewShow: (cb: () => void) => { ipcRenderer.on('menu:newShow', cb) },
   onMenuSaveShow: (cb: () => void) => { ipcRenderer.on('menu:saveShow', cb) },

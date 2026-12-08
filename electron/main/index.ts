@@ -6,6 +6,7 @@ import { registerIpcHandlers } from '../ipc'
 import { getConfig, setDevicePath } from '../store'
 import { findEnttecPort } from '../ports'
 import { ensureShowsDir } from '../shows-library'
+import { initAutoUpdater } from '../updater'
 import type { DmxStatus } from '../../src/shared/types'
 
 // Suppress unhandled serial port errors so Electron's JS error dialog never fires.
@@ -62,6 +63,7 @@ app.whenReady().then(() => {
     tryConnect(newPath)
   })
   createWindow()
+  initAutoUpdater(() => mainWindow)
 
   const isMac = process.platform === 'darwin'
   const send = (channel: string) => () => mainWindow?.webContents.send(channel)

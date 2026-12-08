@@ -38,6 +38,9 @@ export const electronApi: LightzApi = {
 
   listPorts: () => window.electronAPI.listPorts(),
   openExternal: (url) => window.electronAPI.openExternal(url),
+  getUpdateStatus: () => window.electronAPI.getUpdateStatus(),
+  installUpdate: () => window.electronAPI.installUpdate(),
+  onUpdateStatus: (cb) => window.electronAPI.onUpdateStatus(cb),
 
   onDmxStatus: (cb) => window.electronAPI.onDmxStatus(cb),
   onDeviceAutoConnected: (cb) => window.electronAPI.onDeviceAutoConnected(cb),
