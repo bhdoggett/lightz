@@ -52,7 +52,7 @@ The `.dmg` files land in `dist-electron/`.
    2. Under **DMX Device**, click **↺ Refresh**. Your device should appear as `/dev/cu.usbmodem...`.
    3. Click the device path to select it, then click **Connect**.
 
-Lightz checks GitHub for new releases on launch and shows a banner when an update is available.
+Lightz checks GitHub for new releases on launch and every few hours, and downloads updates in the background. When an update is ready, a banner offers **Restart now** (or **Save and restart** if the show has unsaved changes). If you skip it, the update installs the next time you quit.
 
 ---
 
