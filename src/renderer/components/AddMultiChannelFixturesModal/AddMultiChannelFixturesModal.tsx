@@ -4,7 +4,7 @@ import { Toast } from '../Toast'
 import { ChannelGrid, type ChannelCell } from '../ChannelGrid'
 import type { Fixture, FixtureChannel, FixtureTemplate, ChannelRole } from '../../../shared/types'
 import { GROUP_COLORS } from '../../../shared/types'
-import { getUsedChannels, isStartChannelAvailable, describeConflict } from '../../utils/fixtureChannelAvailability'
+import { getUsedChannels, getChannelOwners, describeOwner, isStartChannelAvailable, describeConflict } from '../../utils/fixtureChannelAvailability'
 import styles from './AddMultiChannelFixturesModal.module.css'
 import gridStyles from '../ChannelGrid/ChannelGrid.module.css'
 
@@ -68,6 +68,7 @@ export function AddMultiChannelFixturesModal({ templates, existingFixtures, onAp
   }
 
   const savedUsed = getUsedChannels(existingFixtures, universe)
+  const owners = getChannelOwners(existingFixtures, universe)
 
   const usedChannelsExcluding = (excludeDraftId: string | null): Set<number> => {
     const used = new Set(savedUsed)
@@ -157,6 +158,7 @@ export function AddMultiChannelFixturesModal({ templates, existingFixtures, onAp
   const getCell = (ch: number): ChannelCell => {
     const info = cellOwner(ch)
     const isSavedUsed = savedUsed.has(ch)
+    const owner = owners.get(ch)
     return {
       className: [
         info ? styles.claimed : '',
@@ -167,8 +169,10 @@ export function AddMultiChannelFixturesModal({ templates, existingFixtures, onAp
       style: info ? { '--draft-color': info.draft.color } as React.CSSProperties : undefined,
       title: info?.isStart ? `Channel ${ch} — click to remove` :
         info ? `Channel ${ch}` :
+        owner ? describeOwner(ch, owner) :
         isSavedUsed ? `Channel ${ch} unavailable` :
         `Channel ${ch}`,
+      name: info?.isStart ? info.draft.name.trim() || undefined : !info ? owner?.fixtureName : undefined,
     }
   }
 

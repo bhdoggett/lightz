@@ -392,22 +392,14 @@ export function MainView({
     setActiveSceneId(saved.id)
   }, [fixtures, scenes, api, getChannel, onScenesChange])
 
+  // Edit Scene changes only the name, fade and included groups. The scene's
+  // fixture values are written only by Save Scene (handleSaveSceneValues).
   const handleSceneUpdate = useCallback(async (id: string, name: string, fadeDuration: number, groupStates: Record<string, GroupState>) => {
-    const values: Record<string, number> = {}
-    for (const f of fixtures) {
-      if (f.channels) {
-        for (const ch of f.channels) {
-          values[ch.id] = getChannel(ch.universe, ch.channel)
-        }
-      } else {
-        values[f.id] = getChannel(f.universe, f.channel)
-      }
-    }
-    const updated = await api.updateScene({ id, name, fadeDuration, values, groupStates })
+    const updated = await api.updateScene({ id, name, fadeDuration, groupStates })
     if (!updated) return
     onScenesChange(scenes.map((s) => s.id === id ? updated : s))
     if (activeSceneId === id) setActiveSceneId(updated.id)
-  }, [fixtures, scenes, api, getChannel, onScenesChange, activeSceneId])
+  }, [scenes, api, onScenesChange, activeSceneId])
 
   const saveActiveSceneValues = useCallback(async (scene: Scene) => {
     const values: Record<string, number> = {}

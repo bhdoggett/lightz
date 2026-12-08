@@ -224,6 +224,28 @@ describe('ScenesStrip group buttons', () => {
     expect(onUpdate).toHaveBeenCalledWith(sceneWithGroups.id, 'Worship Mode', 1000, { g1: { fader: 75 } })
   })
 
+  it('keeps a group\'s saved state when editing, and uses the current state only for newly added groups', async () => {
+    const onUpdate = vi.fn()
+    const sceneWithGroups: Scene = {
+      ...scenes[0],
+      groupStates: { g1: { fader: 40 } },
+    }
+    render(
+      <ScenesStrip
+        {...defaultProps}
+        groups={groups}
+        currentGroupStates={currentGroupStates}
+        scenes={[sceneWithGroups, scenes[1]]}
+        activeSceneId={sceneWithGroups.id}
+        onUpdate={onUpdate}
+        editTrigger={1}
+      />
+    )
+    await userEvent.click(screen.getByRole('button', { name: /Stage Right/i }))
+    await userEvent.click(screen.getByRole('button', { name: /^save$/i }))
+    expect(onUpdate).toHaveBeenCalledWith(sceneWithGroups.id, 'Worship Mode', 1000, { g1: { fader: 40 }, g2: { fader: 100 } })
+  })
+
   it('hides group section when no groups exist', () => {
     render(<ScenesStrip {...defaultProps} groups={[]} currentGroupStates={{}} saveTrigger={1} />)
     expect(screen.queryByText('Groups')).not.toBeInTheDocument()

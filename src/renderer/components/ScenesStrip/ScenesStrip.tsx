@@ -43,7 +43,9 @@ function SceneDialog({ initialName = '', initialFade = 0, initialGroupStates, gr
     if (!trimmedName || nameTaken) return
     const groupStates: Record<string, GroupState> = {}
     for (const id of checkedGroupIds) {
-      groupStates[id] = currentGroupStates[id] ?? initialGroupStates?.[id] ?? { fader: 100 }
+      // Keep a group's saved state when editing; only newly included groups
+      // take the current group state.
+      groupStates[id] = initialGroupStates?.[id] ?? currentGroupStates[id] ?? { fader: 100 }
     }
     onConfirm(trimmedName, fade, groupStates)
   }

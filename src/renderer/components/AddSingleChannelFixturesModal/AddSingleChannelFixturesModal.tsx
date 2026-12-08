@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react'
 import { Modal } from '../Modal'
 import { ChannelGrid, type ChannelCell } from '../ChannelGrid'
 import type { Fixture } from '../../../shared/types'
-import { getUsedChannels } from '../../utils/fixtureChannelAvailability'
+import { getUsedChannels, getChannelOwners, describeOwner } from '../../utils/fixtureChannelAvailability'
 import styles from './AddSingleChannelFixturesModal.module.css'
 import gridStyles from '../ChannelGrid/ChannelGrid.module.css'
 
@@ -36,6 +36,7 @@ export function AddSingleChannelFixturesModal({ existingFixtures, onApply, onClo
   const [names, setNames] = useState<Record<number, string>>({})
 
   const usedChannels = getUsedChannels(existingFixtures, universe)
+  const owners = getChannelOwners(existingFixtures, universe)
 
   const switchUniverse = (u: 0 | 1) => {
     setUniverse(u)
@@ -59,10 +60,13 @@ export function AddSingleChannelFixturesModal({ existingFixtures, onApply, onClo
   }
 
   const getCell = (ch: number): ChannelCell => {
-    const isUsed = usedChannels.has(ch)
+    const owner = owners.get(ch)
+    if (owner) return { className: gridStyles.unavailable, title: describeOwner(ch, owner), name: owner.fixtureName }
+    const isSelected = selected.has(ch)
     return {
-      className: selected.has(ch) ? gridStyles.selected : isUsed ? gridStyles.unavailable : '',
-      title: isUsed ? `Channel ${ch} unavailable` : `Channel ${ch}`,
+      className: isSelected ? gridStyles.selected : '',
+      title: `Channel ${ch}`,
+      name: isSelected ? names[ch]?.trim() || undefined : undefined,
     }
   }
 

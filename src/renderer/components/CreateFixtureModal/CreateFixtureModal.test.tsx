@@ -53,7 +53,7 @@ describe('CreateFixtureModal', () => {
       channels: [{ id: 'c1', role: 'red', label: 'Red', channel: 3, universe: 0, linked: true }],
     }]
     render(<CreateFixtureModal {...defaultProps} existingFixtures={existingFixtures} />)
-    const usedCell = screen.getByTitle('Channel 3 unavailable')
+    const usedCell = screen.getByTitle('Channel 3: Existing (Red), in use')
     expect(usedCell.className).toMatch(/unavailable/)
     fireEvent.click(usedCell)
     expect(usedCell.className).not.toMatch(/selected/)
