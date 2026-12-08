@@ -8,19 +8,6 @@ A macOS desktop app for controlling DMX lighting via an **Enttec USB DMX Pro Mk2
 
 ## Download & Install
 
-### Option A — Build from source (recommended for now)
-
-```bash
-git clone https://github.com/bhdoggett/lightz.git
-cd lightz
-npm install
-npm run build:mac
-```
-
-Open `dist-electron/Lightz-0.2.12-arm64.dmg` (Apple Silicon) or `Lightz-0.2.12.dmg` (Intel) from Finder. Drag **Lightz** to Applications.
-
-### Option B — Download pre-built .dmg
-
 **[→ All releases](https://github.com/bhdoggett/lightz/releases)**
 
 Download the right file for your Mac:
@@ -30,15 +17,18 @@ Download the right file for your Mac:
 | [Lightz-0.2.12-arm64.dmg](https://github.com/bhdoggett/lightz/releases/download/v0.2.12/Lightz-0.2.12-arm64.dmg) | Apple Silicon (M1 and later) |
 | [Lightz-0.2.12.dmg](https://github.com/bhdoggett/lightz/releases/download/v0.2.12/Lightz-0.2.12.dmg)             | Intel Mac                   |
 
-Double-click the `.dmg`, drag Lightz to Applications, then open it.
+Double-click the `.dmg`, drag Lightz to Applications, then open it. The app is signed and notarized by Apple, so it opens without Gatekeeper warnings.
 
-> **macOS Gatekeeper:** Because Lightz is not notarized, macOS may block it on first launch.
->
-> - If you see **"Open Anyway"** in System Settings → Privacy & Security, click it.
-> - If you see **"Lightz is damaged and can't be opened"**, run this in Terminal, then try again:
->   ```bash
->   xattr -cr /Applications/Lightz.app
->   ```
+### Build from source
+
+```bash
+git clone https://github.com/bhdoggett/lightz.git
+cd lightz
+npm install
+npm run build:mac
+```
+
+The `.dmg` files land in `dist-electron/`.
 
 ---
 
@@ -56,11 +46,13 @@ Double-click the `.dmg`, drag Lightz to Applications, then open it.
 ## First Launch
 
 1. Plug in the Enttec device via USB.
-2. Open Lightz.
-3. Click the **Settings** icon (top right).
-4. Under **DMX Device**, click **↺ Refresh** — your device should appear as `/dev/cu.usbmodem...`.
-5. Click the device path to select it, then click **Connect**.
-6. The connection badge in the header turns green: **DMX Connected**.
+2. Open Lightz. On first launch it looks for an Enttec device and connects automatically.
+3. If the connection badge in the header does not show **DMX Connected**, connect manually:
+   1. Click the **Settings** icon (top right), or press **Cmd+,**.
+   2. Under **DMX Device**, click **↺ Refresh**. Your device should appear as `/dev/cu.usbmodem...`.
+   3. Click the device path to select it, then click **Connect**.
+
+Lightz checks GitHub for new releases on launch and shows a banner when an update is available.
 
 ---
 
@@ -78,16 +70,17 @@ Your labeled fixtures appear here, grouped by universe and collapsible. Use this
 
 A scene is a snapshot of all fixture values at a moment in time.
 
-- **Save Scene** — click **+ Save Scene** to open a popover, type a name and optional fade duration, click Save.
+- **New scene** — click **+ New Scene** to open a popover. Type a name and optional fade duration, choose which group settings to include, then click Save.
 - **Activate** — click a scene button to fade or snap all fixtures to those values.
-- **Edit** — select a scene, click **Edit** to rename, change fade time, or delete.
+- **Save Scene** — with a scene active, click **Save Scene** (or press **Cmd+Shift+S**) to write the current fader values into that scene. Lightz warns first if some groups are excluded from the scene.
+- **Edit Scene** — with a scene active, click **Edit Scene** to rename, change fade time, or delete.
 - **Drag to reorder** — drag scene buttons left/right to rearrange.
 
 ### Groups (DCA-style)
 
 Groups work like a soundboard DCA — a master control that scales a set of fixtures together.
 
-- Create a group via **+ Group** in the Custom tab.
+- Create a group in the Custom tab: click **+**, then **+ Fixture Group**.
 - Each fixture can belong to only one group. The group color appears on the master fader fill and as an indicator dot on sub-faders.
 - **○ (Full)** — forces all fixtures in the group to 255 regardless of scene values.
 - **✕ (Mute)** — silences all fixtures in the group.
@@ -121,9 +114,11 @@ A 2D stage view that simulates your lighting output — works with or without DM
 A show file captures your entire rig: fixture definitions, scenes, group setup, and device settings.
 
 - Shows are saved to **`~/Documents/Lightz/`** as named JSON files — no file picker needed.
-- Click **Shows** in the header to open, save, or manage shows.
+- Click **Shows** in the header to open, save, or manage shows. The launch screen also lets you open a saved show, start a new one, or load a show from a file.
 - **+ New Show** clears all fixtures, scenes, and groups (device settings preserved).
-- Share show files by copying the `.json` files from `~/Documents/Lightz/`.
+- **Export** — click the export icon on a show row, or use **File → Export Show…**, to save a copy anywhere.
+- **Import** — use **Load from file…** in the Shows window, drag a show file onto it, or use **File → Import Show…**.
+- **Delete** — deleted shows move to `~/Documents/Lightz/deleted/` and are removed permanently after 30 days.
 
 ---
 
@@ -131,13 +126,13 @@ A show file captures your entire rig: fixture definitions, scenes, group setup, 
 
 ### Single-channel fixtures (dimmers, simple pars)
 
-**From the Custom tab:** Click **+ Add Channels** → select channels by range (`1-8`, `1,3,5`) or by clicking the channel grid → name each fixture → **Add Fixtures**.
+**From the Custom tab:** Click **+** → **+ Single-Channel Fixtures** → select channels by range (`1-8`, `1,3,5`) or by clicking the channel grid → name each fixture → **Add Fixtures**.
 
 **From the Full tab:** Click any channel label on a fader to type a name. Named channels become fixtures in the Custom tab automatically.
 
 ### Multi-channel custom fixtures (moving heads, RGB/RGBW pars, etc.)
 
-Click **+ Add Custom Fixture** to open the fixture builder:
+In the Custom tab, click **+** → **+ Multi-Channel Fixtures** to open the fixture builder:
 
 1. **Name** the fixture (becomes the master fader label).
 2. Set the **Starting Channel** and **Universe**.
@@ -249,7 +244,7 @@ The 15ms stagger prevents the two ~518-byte packets from colliding in the serial
 ### Commands
 
 ```bash
-npm install          # install dependencies (also runs electron-rebuild)
+npm install          # install dependencies (postinstall rebuilds native deps for Electron)
 npm run dev          # launch Electron in development mode
 npm run dev:web      # launch web version in browser (no Electron)
 npm test             # run test suite
@@ -268,14 +263,17 @@ electron/
   dmx.ts                DmxManager — hardware + group multipliers
   server.ts             Express — Companion HTTP server
   store.ts              electron-store — config persistence
+  enttec-protocol.ts    Enttec Pro frame parser
+  ports.ts              Serial port discovery
   ipc.ts                ipcMain handlers
-  shows-library.ts      Named show file read/write
-  slug.ts               Scene ID slug generation
+  show.ts               Show import/export via file dialogs
+  shows-library.ts      Named show file read/write, deleted-show retention
 
 src/
   shared/
     types.ts            Domain types — Fixture, Scene, Group, Config
     dmx-utils.ts        Shared interpolation and clamping math
+    slug.ts             Scene ID slug generation
     electron-api.d.ts   Window.electronAPI type declarations
   renderer/
     App.tsx             Root — header, show management, modal routing
@@ -296,12 +294,14 @@ src/
       ScenesStrip       Scene buttons row with save/edit popover
       GroupFader        DCA-style group master with ○/✕ overrides
       GroupStrip        Horizontal group rack
-      ...               (19 components total)
+      ...               (31 components total)
     views/
       MainView          Tab bar, section layout, fixture/scene/group wiring
       LiveView          Full raw-channel view (both universes, collapsible)
     hooks/
       useDmxState       In-memory DMX channel state
+      useDragReorder    Drag-to-reorder helper
+      useUpdateCheck    GitHub release check for the update banner
     utils/
       colorSync         RGB/RGBW color math
       gangFader         Proportional ratio math for linked channel scaling
