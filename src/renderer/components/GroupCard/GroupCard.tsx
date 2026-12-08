@@ -4,6 +4,7 @@ import { FixtureFader } from '../FixtureFader'
 import { MultiFixtureFader } from '../MultiFixtureFader'
 import { FaderFooter } from '../FaderFooter'
 import { FaderCard } from '../FaderCard'
+import { CardMenu, type CardMenuItem } from '../CardMenu'
 import type { Group, Fixture } from '../../../shared/types'
 import { useDragReorder, type DragHandleProps } from '../../hooks/useDragReorder'
 import styles from './GroupCard.module.css'
@@ -22,6 +23,8 @@ interface Props {
   onMultiFixtureChange: (fixture: Fixture, values: Record<string, number>) => void
   onFixtureRename?: (fixture: Fixture, name: string) => void
   onFixtureEdit?: (fixture: Fixture) => void
+  onFixtureRemoveFromGroup?: (fixture: Fixture) => void
+  onFixtureDelete?: (fixture: Fixture) => void
   onDropFixture?: (fixtureId: string, index?: number) => void
   onReorderFixtures?: (fixtureIds: string[]) => void
   horizontal?: boolean
@@ -29,7 +32,10 @@ interface Props {
   selected?: boolean
   onSelect?: (e: React.MouseEvent) => void
   dragHandleProps?: DragHandleProps
-  onUnpack?: () => void
+  /** Removes the group; its fixtures stay on the board. */
+  onUngroup?: () => void
+  /** Removes the group and deletes every fixture in it. */
+  onDeleteWithFixtures?: () => void
   expanded?: boolean
   onExpandChange?: (v: boolean) => void
   expandedFixtureIds?: Set<string>
@@ -40,9 +46,10 @@ export function GroupCard({
   group, fader, fixtures, getChannel,
   onFaderChange, onFull, onMute, onEdit, onRename,
   onFixtureChange, onMultiFixtureChange,
-  onFixtureRename, onFixtureEdit, onDropFixture, onReorderFixtures,
+  onFixtureRename, onFixtureEdit, onFixtureRemoveFromGroup, onFixtureDelete,
+  onDropFixture, onReorderFixtures,
   horizontal = false,
-  isEditing = false, selected = false, onSelect, dragHandleProps, onUnpack,
+  isEditing = false, selected = false, onSelect, dragHandleProps, onUngroup, onDeleteWithFixtures,
   expanded: expandedProp, onExpandChange,
   expandedFixtureIds, onFixtureExpandChange,
 }: Props) {
@@ -92,6 +99,15 @@ export function GroupCard({
   }
 
   const multiplier = fader / 100
+
+  const fixtureCount = `${fixtures.length} fixture${fixtures.length === 1 ? '' : 's'}`
+  const menuItems: CardMenuItem[] = []
+  if (onRename) menuItems.push({ label: 'Rename', onSelect: startNameEdit })
+  menuItems.push({ label: 'Edit group…', detail: 'Name, color and fixtures', onSelect: onEdit })
+  if (onUngroup) menuItems.push({ label: 'Ungroup', detail: 'Removes the group; its fixtures stay', onSelect: onUngroup })
+  if (onDeleteWithFixtures && fixtures.length > 0) {
+    menuItems.push({ label: 'Delete group and fixtures', detail: `Also deletes ${fixtureCount}`, danger: true, onSelect: onDeleteWithFixtures })
+  }
 
   const {
     dragId: fixtureDragId,
@@ -149,33 +165,20 @@ export function GroupCard({
         {isEditing && <div className={styles.selectOverlay} data-testid="select-overlay" />}
       </div>
       <div className={styles.controls}>
-        {isEditing ? (
-          <button
-            className={styles.unpackBtn}
-            aria-label="Unpack group"
-            title="Remove group, keep fixtures"
-            onClick={(e) => { e.stopPropagation(); onUnpack?.() }}
-          >
-            Unpack
-          </button>
-        ) : (
-          <>
-            <button
-              className={`${styles.overrideBtn} ${styles.fullBtn}${fullFlash ? ` ${styles.flash}` : ''}`}
-              aria-label="full"
-              title="Set all to full"
-              onClick={handleFull}
-              onAnimationEnd={() => setFullFlash(false)}
-            >○</button>
-            <button
-              className={`${styles.overrideBtn} ${styles.muteBtn}${muteFlash ? ` ${styles.flash}` : ''}`}
-              aria-label="mute"
-              title="Set all to off"
-              onClick={handleMute}
-              onAnimationEnd={() => setMuteFlash(false)}
-            >✕</button>
-          </>
-        )}
+        <button
+          className={`${styles.overrideBtn} ${styles.fullBtn}${fullFlash ? ` ${styles.flash}` : ''}`}
+          aria-label="full"
+          title="Set all to full"
+          onClick={isEditing ? undefined : handleFull}
+          onAnimationEnd={() => setFullFlash(false)}
+        >○</button>
+        <button
+          className={`${styles.overrideBtn} ${styles.muteBtn}${muteFlash ? ` ${styles.flash}` : ''}`}
+          aria-label="mute"
+          title="Set all to off"
+          onClick={isEditing ? undefined : handleMute}
+          onAnimationEnd={() => setMuteFlash(false)}
+        >✕</button>
       </div>
       <div
         className={`${styles.nameArea}${onRename ? ` ${styles.renameable}` : ''}`}
@@ -203,17 +206,7 @@ export function GroupCard({
       <div className={styles.footerWrap}>
         <FaderFooter variant="controls">
           <div className={styles.footerButtons}>
-            <button
-              className={styles.gearBtn}
-              aria-label="Edit group"
-              title="Edit group"
-              onClick={isEditing ? undefined : onEdit}
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
-                <path d="M19.622 10.395l-1.097-2.65L20 6l-2-2-1.735 1.483-2.707-1.113L12.935 2h-1.954l-.632 2.401-2.645 1.115L6 4 4 6l1.453 1.789-1.08 2.657L2 11v2l2.401.655L5.516 16.3 4 18l2 2 1.791-1.46 2.606 1.072L11 22h2l.604-2.387 2.651-1.098C16.697 19.187 18 20 18 20l2-2-1.484-1.752 1.098-2.652 2.386-.62V11l-2.378-.605Z"/>
-              </svg>
-            </button>
+            <CardMenu label={`${group.name} actions`} items={menuItems} />
             <button
               className={styles.expandBtn}
               aria-label={expanded ? 'Collapse' : 'Expand'}
@@ -283,6 +276,8 @@ export function GroupCard({
                       onChange={(vals) => onMultiFixtureChange(fixture, vals)}
                       onRename={onFixtureRename ? (name) => onFixtureRename(fixture, name) : undefined}
                       onEdit={onFixtureEdit ? () => onFixtureEdit(fixture) : undefined}
+                      onRemoveFromGroup={onFixtureRemoveFromGroup ? () => onFixtureRemoveFromGroup(fixture) : undefined}
+                      onDelete={onFixtureDelete ? () => onFixtureDelete(fixture) : undefined}
                       groupColor={group.color}
                       groupMultiplier={multiplier}
                       hasRightNeighbor={fixtureIndex < fixtures.length - 1}
@@ -300,6 +295,8 @@ export function GroupCard({
                       value={getChannel(fixture.universe, fixture.channel)}
                       onChange={(v) => onFixtureChange(fixture, v)}
                       onRename={onFixtureRename ? (name) => onFixtureRename(fixture, name) : undefined}
+                      onRemoveFromGroup={onFixtureRemoveFromGroup ? () => onFixtureRemoveFromGroup(fixture) : undefined}
+                      onDelete={onFixtureDelete ? () => onFixtureDelete(fixture) : undefined}
                       groupColor={group.color}
                       groupMultiplier={multiplier}
                       standalone={false}
@@ -315,7 +312,7 @@ export function GroupCard({
             <div className={styles.insertIndicator} aria-hidden="true" />
           )}
           {fixtures.length === 0 && (
-            <span className={styles.empty}>No fixtures — use gear to add</span>
+            <span className={styles.empty}>No fixtures yet — drag one here, or use ⋯ › Edit group</span>
           )}
         </div>
       )}

@@ -17,11 +17,13 @@ interface Props {
   selected?: boolean
   onSelect?: (e: React.MouseEvent) => void
   dragHandleProps?: DragHandleProps
+  /** Increment to open the name field, e.g. from a card menu's Rename item. */
+  renameTrigger?: number
 }
 
 export function RawFader({
   channel, universe, channelLabel, value, label, onChange, onRename, fillColor, groupMultiplier,
-  isEditing = false, selected = false, onSelect, dragHandleProps,
+  isEditing = false, selected = false, onSelect, dragHandleProps, renameTrigger = 0,
 }: Props) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -40,6 +42,13 @@ export function RawFader({
   useEffect(() => {
     if (editingValue) valueInputRef.current?.select()
   }, [editingValue])
+
+  useEffect(() => {
+    if (renameTrigger === 0 || !onRename) return
+    setDraft(label ?? '')
+    setEditing(true)
+    // Only a new trigger value opens the field, not label or handler changes.
+  }, [renameTrigger])
 
   const isGroupScaling = groupMultiplier !== undefined && groupMultiplier < 1
   const displayedValue = isGroupScaling ? Math.round(value * groupMultiplier) : value

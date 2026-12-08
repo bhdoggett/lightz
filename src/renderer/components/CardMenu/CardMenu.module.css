@@ -1,0 +1,86 @@
+.trigger {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.trigger:hover,
+.triggerOpen {
+  color: var(--text-primary);
+  border-color: var(--border-default);
+  background: var(--bg-raised);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Rendered in a portal so card overflow can't clip it. Hidden until measured,
+   then placed with the --menu-top / --menu-left values CardMenu computes. */
+.menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  z-index: 1000;
+  min-width: 12rem;
+  max-width: 16rem;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1);
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.45);
+}
+
+.placed {
+  top: var(--menu-top);
+  left: var(--menu-left);
+  visibility: visible;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--bg-raised);
+  outline: none;
+}
+
+.itemLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.itemDetail {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.danger .itemLabel {
+  color: var(--status-error);
+}

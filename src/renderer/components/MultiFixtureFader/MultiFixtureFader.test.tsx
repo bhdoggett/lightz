@@ -94,10 +94,10 @@ describe('MultiFixtureFader', () => {
     )
   })
 
-  it('renders its gear/swatch/expand controls inside a shared FaderFooter', () => {
-    render(<MultiFixtureFader fixture={fixture} values={values} onChange={vi.fn()} />)
+  it('renders its menu/swatch/expand controls inside a shared FaderFooter', () => {
+    render(<MultiFixtureFader fixture={fixture} values={values} onChange={vi.fn()} onEdit={vi.fn()} />)
     const footer = screen.getByTestId('fader-footer')
-    expect(footer).toContainElement(screen.getByTitle('Edit fixture'))
+    expect(footer).toContainElement(screen.getByRole('button', { name: `${fixture.name} actions` }))
     expect(footer).toContainElement(screen.getByTitle('Collapse channels'))
   })
 
@@ -146,8 +146,9 @@ describe('MultiFixtureFader', () => {
       expect(screen.queryByTestId('drag-handle')).not.toBeInTheDocument()
     })
 
-    it('does not call onEdit when the gear button is clicked while editing', () => {
+    it('opens the fixture menu while editing without also calling onSelect', async () => {
       const onEdit = vi.fn()
+      const onSelect = vi.fn()
       render(
         <MultiFixtureFader
           fixture={fixture}
@@ -155,26 +156,13 @@ describe('MultiFixtureFader', () => {
           onChange={vi.fn()}
           onEdit={onEdit}
           isEditing
-          onSelect={vi.fn()}
-        />
-      )
-      fireEvent.click(screen.getByTitle('Edit fixture'))
-      expect(onEdit).not.toHaveBeenCalled()
-    })
-
-    it('calls onSelect (via bubbling) when the gear button is clicked while editing', () => {
-      const onSelect = vi.fn()
-      render(
-        <MultiFixtureFader
-          fixture={fixture}
-          values={values}
-          onChange={vi.fn()}
-          isEditing
           onSelect={onSelect}
         />
       )
-      fireEvent.click(screen.getByTitle('Edit fixture'))
-      expect(onSelect).toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: `${fixture.name} actions` }))
+      fireEvent.click(screen.getByRole('menuitem', { name: /edit fixture/i }))
+      expect(onEdit).toHaveBeenCalled()
+      expect(onSelect).not.toHaveBeenCalled()
     })
 
     it('keeps the color picker swatch visible while editing', () => {

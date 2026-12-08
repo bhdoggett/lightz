@@ -65,11 +65,51 @@ describe('GroupCard', () => {
     expect(onMute).toHaveBeenCalled()
   })
 
-  it('calls onEdit when gear button clicked', async () => {
-    const onEdit = vi.fn()
-    render(<GroupCard {...defaultProps} onEdit={onEdit} />)
-    await userEvent.click(screen.getByRole('button', { name: /edit group/i }))
-    expect(onEdit).toHaveBeenCalled()
+  describe('group menu', () => {
+    const openMenu = () => userEvent.click(screen.getByRole('button', { name: 'Front Wash actions' }))
+
+    it('calls onEdit from "Edit group…"', async () => {
+      const onEdit = vi.fn()
+      render(<GroupCard {...defaultProps} onEdit={onEdit} />)
+      await openMenu()
+      await userEvent.click(screen.getByRole('menuitem', { name: /edit group/i }))
+      expect(onEdit).toHaveBeenCalled()
+    })
+
+    it('says Ungroup keeps the fixtures and calls onUngroup', async () => {
+      const onUngroup = vi.fn()
+      render(<GroupCard {...defaultProps} onUngroup={onUngroup} />)
+      await openMenu()
+      const item = screen.getByRole('menuitem', { name: /^ungroup/i })
+      expect(item).toHaveTextContent('its fixtures stay')
+      await userEvent.click(item)
+      expect(onUngroup).toHaveBeenCalled()
+    })
+
+    it('names how many fixtures "Delete group and fixtures" deletes', async () => {
+      const onDeleteWithFixtures = vi.fn()
+      render(<GroupCard {...defaultProps} onDeleteWithFixtures={onDeleteWithFixtures} />)
+      await openMenu()
+      const item = screen.getByRole('menuitem', { name: /delete group and fixtures/i })
+      expect(item).toHaveTextContent('Also deletes 2 fixtures')
+      await userEvent.click(item)
+      expect(onDeleteWithFixtures).toHaveBeenCalled()
+    })
+
+    it('opens the name field from "Rename"', async () => {
+      render(<GroupCard {...defaultProps} onRename={vi.fn()} />)
+      await openMenu()
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }))
+      expect(screen.getByPlaceholderText('group name…')).toHaveValue('Front Wash')
+    })
+
+    it('offers "Remove from group" on member fixtures', async () => {
+      const onFixtureRemoveFromGroup = vi.fn()
+      render(<GroupCard {...defaultProps} onFixtureRemoveFromGroup={onFixtureRemoveFromGroup} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Spot L actions' }))
+      await userEvent.click(screen.getByRole('menuitem', { name: /remove from group/i }))
+      expect(onFixtureRemoveFromGroup).toHaveBeenCalledWith(fixtures[0])
+    })
   })
 
   it('calls onFaderChange when slider moved', () => {
@@ -105,34 +145,31 @@ describe('GroupCard', () => {
       expect(onSelect).toHaveBeenCalled()
     })
 
-    it('replaces the full/mute buttons with Unpack while editing', () => {
-      render(<GroupCard {...defaultProps} isEditing onSelect={vi.fn()} onUnpack={vi.fn()} />)
-      expect(screen.queryByRole('button', { name: /^full$/i })).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /^mute$/i })).not.toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /unpack/i })).toBeInTheDocument()
-    })
-
-    it('renders Unpack alongside the expand/collapse button while editing (both available)', () => {
-      render(<GroupCard {...defaultProps} isEditing onSelect={vi.fn()} onUnpack={vi.fn()} />)
-      expect(screen.getByRole('button', { name: /collapse/i })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /unpack/i })).toBeInTheDocument()
+    it('keeps the full/mute buttons while editing, but they select instead of firing', async () => {
+      const onFull = vi.fn()
+      const onSelect = vi.fn()
+      render(<GroupCard {...defaultProps} isEditing onSelect={onSelect} onFull={onFull} />)
+      await userEvent.click(screen.getByRole('button', { name: /^full$/i }))
+      expect(onFull).not.toHaveBeenCalled()
+      expect(onSelect).toHaveBeenCalled()
     })
 
     it('collapsing and expanding while editing does not also call onSelect', async () => {
       const onSelect = vi.fn()
-      render(<GroupCard {...defaultProps} isEditing onSelect={onSelect} onUnpack={vi.fn()} />)
+      render(<GroupCard {...defaultProps} isEditing onSelect={onSelect} />)
       await userEvent.click(screen.getByRole('button', { name: /collapse/i }))
       await userEvent.click(screen.getByRole('button', { name: /expand/i }))
       expect(onSelect).not.toHaveBeenCalled()
       expect(screen.getAllByTestId('drag-handle').length).toBeGreaterThan(1)
     })
 
-    it('calls onUnpack when Unpack is clicked, without also calling onSelect', async () => {
-      const onUnpack = vi.fn()
+    it('opens the group menu while editing without also calling onSelect', async () => {
+      const onUngroup = vi.fn()
       const onSelect = vi.fn()
-      render(<GroupCard {...defaultProps} isEditing onSelect={onSelect} onUnpack={onUnpack} />)
-      await userEvent.click(screen.getByRole('button', { name: /unpack/i }))
-      expect(onUnpack).toHaveBeenCalled()
+      render(<GroupCard {...defaultProps} isEditing onSelect={onSelect} onUngroup={onUngroup} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Front Wash actions' }))
+      await userEvent.click(screen.getByRole('menuitem', { name: /^ungroup/i }))
+      expect(onUngroup).toHaveBeenCalled()
       expect(onSelect).not.toHaveBeenCalled()
     })
 
@@ -150,11 +187,10 @@ describe('GroupCard', () => {
       expect(screen.getAllByTestId('drag-handle').length).toBeGreaterThan(1)
     })
 
-    it('does not render drag handle, overlay, or Unpack when isEditing is false', () => {
+    it('does not render drag handle or overlay when isEditing is false', () => {
       render(<GroupCard {...defaultProps} />)
       expect(screen.queryByTestId('drag-handle')).not.toBeInTheDocument()
       expect(screen.queryByTestId('select-overlay')).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /unpack/i })).not.toBeInTheDocument()
     })
   })
 
@@ -227,11 +263,11 @@ describe('GroupCard', () => {
     expect(screen.getByText('GROUP')).toBeInTheDocument()
   })
 
-  it('renders its gear/expand controls inside a shared FaderFooter', () => {
+  it('renders its menu/expand controls inside a shared FaderFooter', () => {
     render(<GroupCard {...defaultProps} />)
-    // Member fixtures have footers too; find the one holding the group's gear.
-    const gear = screen.getByRole('button', { name: /edit group/i })
-    const footer = gear.closest('[data-testid="fader-footer"]')
+    // Member fixtures have footers too; find the one holding the group's menu.
+    const menu = screen.getByRole('button', { name: 'Front Wash actions' })
+    const footer = menu.closest('[data-testid="fader-footer"]')
     expect(footer).not.toBeNull()
     expect(footer).toContainElement(screen.getByRole('button', { name: /collapse/i }))
   })
