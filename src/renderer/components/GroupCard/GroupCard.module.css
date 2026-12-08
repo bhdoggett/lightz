@@ -150,7 +150,6 @@
   gap: var(--space-2);
 }
 
-.gearBtn,
 .expandBtn {
   background: none;
   border: none;
@@ -161,7 +160,6 @@
   flex-shrink: 0;
 }
 
-.gearBtn:hover,
 .expandBtn:hover {
   color: var(--text-secondary);
 }
@@ -220,26 +218,4 @@
   position: absolute;
   inset: 0;
   cursor: pointer;
-}
-
-.unpackBtn {
-  height: 28px;
-  width: 100%;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s, color 0.15s;
-}
-
-.unpackBtn:hover {
-  background: var(--accent);
-  color: #fff;
 }

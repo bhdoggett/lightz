@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { RawFader } from '../RawFader'
 import { FaderFooter } from '../FaderFooter'
 import { FaderCard } from '../FaderCard'
+import { CardMenu, type CardMenuItem } from '../CardMenu'
 import type { DragHandleProps } from '../../hooks/useDragReorder'
 import styles from './FixtureFader.module.css'
 
@@ -11,6 +13,9 @@ interface Props {
   value: number
   onChange: (value: number) => void
   onRename?: (name: string) => void
+  /** Shown as "Remove from group" in the card menu; the fixture stays. */
+  onRemoveFromGroup?: () => void
+  onDelete?: () => void
   groupColor?: string
   groupMultiplier?: number
   standalone?: boolean
@@ -21,9 +26,17 @@ interface Props {
 }
 
 export function FixtureFader({
-  channel, universe, name, value, onChange, onRename, groupColor, groupMultiplier,
+  channel, universe, name, value, onChange, onRename, onRemoveFromGroup, onDelete,
+  groupColor, groupMultiplier,
   standalone = true, isEditing, selected, onSelect, dragHandleProps,
 }: Props) {
+  const [renameTrigger, setRenameTrigger] = useState(0)
+
+  const menuItems: CardMenuItem[] = []
+  if (onRename) menuItems.push({ label: 'Rename', onSelect: () => setRenameTrigger((n) => n + 1) })
+  if (onRemoveFromGroup) menuItems.push({ label: 'Remove from group', detail: 'The fixture stays on the board', onSelect: onRemoveFromGroup })
+  if (onDelete) menuItems.push({ label: 'Delete fixture', danger: true, onSelect: onDelete })
+
   return (
     <FaderCard variant={standalone ? 'bordered' : 'none'} className={styles.wrapper}>
       <RawFader
@@ -39,8 +52,17 @@ export function FixtureFader({
         selected={selected}
         onSelect={onSelect}
         dragHandleProps={dragHandleProps}
+        renameTrigger={renameTrigger}
       />
-      <FaderFooter variant="filler" />
+      {onRemoveFromGroup || onDelete ? (
+        <FaderFooter variant="controls">
+          <div className={styles.controls}>
+            <CardMenu label={`${name || 'Fixture'} actions`} items={menuItems} />
+          </div>
+        </FaderFooter>
+      ) : (
+        <FaderFooter variant="filler" />
+      )}
     </FaderCard>
   )
 }

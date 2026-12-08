@@ -6,6 +6,7 @@ import { RawFader } from '../RawFader'
 import { ColorPickerPopover } from '../ColorPickerPopover'
 import { FaderFooter } from '../FaderFooter'
 import { FaderCard } from '../FaderCard'
+import { CardMenu, type CardMenuItem } from '../CardMenu'
 import { useApi } from '../../api/context'
 import type { DragHandleProps } from '../../hooks/useDragReorder'
 import styles from './MultiFixtureFader.module.css'
@@ -16,6 +17,9 @@ interface Props {
   onChange: (values: Record<string, number>) => void
   onRename?: (name: string) => void
   onEdit?: () => void
+  /** Shown as "Remove from group" in the card menu; the fixture stays. */
+  onRemoveFromGroup?: () => void
+  onDelete?: () => void
   groupColor?: string
   groupMultiplier?: number
   hasRightNeighbor?: boolean
@@ -29,7 +33,7 @@ interface Props {
 }
 
 export function MultiFixtureFader({
-  fixture, values, onChange, onRename, onEdit, groupColor, groupMultiplier, hasRightNeighbor = true,
+  fixture, values, onChange, onRename, onEdit, onRemoveFromGroup, onDelete, groupColor, groupMultiplier, hasRightNeighbor = true,
   standalone = true, isEditing, selected, onSelect, dragHandleProps,
   expanded: expandedProp, onExpandChange,
 }: Props) {
@@ -86,18 +90,15 @@ export function MultiFixtureFader({
     onChange(next)
   }
 
-  const gearBtn = (
-    <button
-      className={styles.gearBtn}
-      onClick={isEditing ? undefined : (e) => { e.stopPropagation(); onEdit?.() }}
-      title="Edit fixture"
-    >
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
-        <path d="M19.622 10.395l-1.097-2.65L20 6l-2-2-1.735 1.483-2.707-1.113L12.935 2h-1.954l-.632 2.401-2.645 1.115L6 4 4 6l1.453 1.789-1.08 2.657L2 11v2l2.401.655L5.516 16.3 4 18l2 2 1.791-1.46 2.606 1.072L11 22h2l.604-2.387 2.651-1.098C16.697 19.187 18 20 18 20l2-2-1.484-1.752 1.098-2.652 2.386-.62V11l-2.378-.605Z"/>
-      </svg>
-    </button>
-  )
+  const [renameTrigger, setRenameTrigger] = useState(0)
+
+  const menuItems: CardMenuItem[] = []
+  if (onRename) menuItems.push({ label: 'Rename', onSelect: () => setRenameTrigger((n) => n + 1) })
+  if (onEdit) menuItems.push({ label: 'Edit fixture…', detail: 'Channels, roles and labels', onSelect: onEdit })
+  if (onRemoveFromGroup) menuItems.push({ label: 'Remove from group', detail: 'The fixture stays on the board', onSelect: onRemoveFromGroup })
+  if (onDelete) menuItems.push({ label: 'Delete fixture', danger: true, onSelect: onDelete })
+
+  const fixtureMenu = <CardMenu label={`${fixture.name || 'Fixture'} actions`} items={menuItems} />
 
   const colorPicker = colorChannels.length > 0 ? (
     <ColorPickerPopover
@@ -138,6 +139,7 @@ export function MultiFixtureFader({
           isEditing={isEditing}
           onSelect={onSelect}
           dragHandleProps={dragHandleProps}
+          renameTrigger={renameTrigger}
         />
       </div>
       <FaderFooter variant="controls">
@@ -145,7 +147,7 @@ export function MultiFixtureFader({
           className={styles.controlRow}
           onClick={isEditing ? onSelect : undefined}
         >
-          {gearBtn}
+          {fixtureMenu}
           {colorPicker}
           {expandBtn}
         </div>

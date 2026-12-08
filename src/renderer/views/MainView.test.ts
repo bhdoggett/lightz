@@ -1,4 +1,4 @@
-import { deriveSectionOrder, computeClickSelection, computeRemovalPlan, insertAt } from './MainView'
+import { deriveSectionOrder, computeClickSelection, computeRemovalPlan, insertAt, orderAfterUngroup, describeRemoval } from './MainView'
 import type { Fixture, Group } from '../../shared/types'
 import type { SelectionState } from './MainView'
 
@@ -114,21 +114,44 @@ describe('computeRemovalPlan', () => {
     expect(plan.groupIds).toEqual([])
   })
 
-  it('plans a group and all its fixtures for deletion', () => {
+  it('removes a selected group but keeps its fixtures', () => {
     const plan = computeRemovalPlan(new Set(['g1']), fixtures, groups)
     expect(plan.groupIds).toEqual(['g1'])
-    expect(plan.fixtureIds.slice().sort()).toEqual(['f1', 'f2'])
+    expect(plan.fixtureIds).toEqual([])
   })
 
-  it('merges a selected group with a separately selected standalone fixture without duplicates', () => {
+  it('combines a selected group with a separately selected standalone fixture', () => {
     const plan = computeRemovalPlan(new Set(['g1', 'f3']), fixtures, groups)
     expect(plan.groupIds).toEqual(['g1'])
-    expect(plan.fixtureIds.slice().sort()).toEqual(['f1', 'f2', 'f3'])
+    expect(plan.fixtureIds).toEqual(['f3'])
   })
 
-  it('does not duplicate a fixture id that is both in a selected group and individually selected', () => {
-    const plan = computeRemovalPlan(new Set(['g1', 'f1']), fixtures, groups)
-    expect(plan.fixtureIds.slice().sort()).toEqual(['f1', 'f2'])
+  it('ignores ids that are neither fixtures nor groups', () => {
+    const plan = computeRemovalPlan(new Set(['nope']), fixtures, groups)
+    expect(plan).toEqual({ fixtureIds: [], groupIds: [] })
+  })
+})
+
+describe('orderAfterUngroup', () => {
+  it("puts a removed group's fixtures where the group was, in group order", () => {
+    const g: Group = { id: 'g1', name: 'A', color: '#f00', fixtureIds: ['f2', 'f1'] }
+    expect(orderAfterUngroup(['f0', 'g1', 'f3'], [g])).toEqual(['f0', 'f2', 'f1', 'f3'])
+  })
+
+  it('leaves the order alone when no group is removed', () => {
+    expect(orderAfterUngroup(['a', 'b'], [])).toEqual(['a', 'b'])
+  })
+})
+
+describe('describeRemoval', () => {
+  it('describes what was done', () => {
+    expect(describeRemoval(1, 0)).toBe('Deleted 1 fixture')
+    expect(describeRemoval(0, 2)).toBe('Ungrouped 2 groups')
+    expect(describeRemoval(3, 1)).toBe('Ungrouped 1 group, deleted 3 fixtures')
+  })
+
+  it('describes what is about to happen', () => {
+    expect(describeRemoval(2, 1, 'todo')).toBe('Ungroup 1 group, delete 2 fixtures')
   })
 })
 
