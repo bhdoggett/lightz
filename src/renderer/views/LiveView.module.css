@@ -40,3 +40,18 @@
   align-content: flex-start;
   align-items: flex-start;
 }
+
+.channel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Holds the ⋯ menu of a channel that belongs to a fixture; a fixed height
+   keeps every fader aligned whether or not it has one. */
+.menuSlot {
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

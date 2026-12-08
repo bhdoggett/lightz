@@ -81,4 +81,18 @@ describe('LiveView', () => {
     const input = screen.getByTestId('rename-input') as HTMLInputElement
     expect(input.value).toBe('Green')
   })
+
+  it('gives named channels a menu to delete the fixture or add it back to Custom', async () => {
+    const onDeleteFixture = vi.fn()
+    const onRestoreFixture = vi.fn()
+    const fixtures = [{ id: 'k', name: 'Key', channel: 5, universe: 0 as const, type: 'dimmer' as const, hidden: true }]
+    render(<LiveView {...defaultProps} fixtures={fixtures} onDeleteFixture={onDeleteFixture} onRestoreFixture={onRestoreFixture} />)
+    expect(screen.getAllByRole('button', { name: /actions$/ })).toHaveLength(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Channel 1-5 actions' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Add back to Custom/ }))
+    expect(onRestoreFixture).toHaveBeenCalledWith('k')
+    await userEvent.click(screen.getByRole('button', { name: 'Channel 1-5 actions' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /Delete fixture/ }))
+    expect(onDeleteFixture).toHaveBeenCalledWith('k')
+  })
 })

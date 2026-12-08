@@ -505,19 +505,6 @@ export function MainView({
     onFixturesChange(fixtures.map((f) => f.id === updated.id ? updated : f))
   }, [fixtures, api, onFixturesChange])
 
-  const handleChannelRename = useCallback(async (universe: 0 | 1, channel: number, name: string) => {
-    const action = planChannelRename(fixtures, universe, channel, name)
-    if (action.kind === 'delete') {
-      await api.deleteFixture(action.id)
-      onFixturesChange(fixtures.filter((f) => f.id !== action.id))
-    } else if (action.kind === 'save') {
-      const saved = await api.updateFixture(action.fixture)
-      onFixturesChange(fixtures.some((f) => f.id === saved.id)
-        ? fixtures.map((f) => f.id === saved.id ? saved : f)
-        : [...fixtures, saved])
-    }
-  }, [fixtures, api, onFixturesChange])
-
   const getFixtureGroupColor = useCallback((fixtureId: string): string | undefined => {
     return groups.find((g) => g.fixtureIds.includes(fixtureId))?.color
   }, [groups])
@@ -637,9 +624,10 @@ export function MainView({
   }, [sectionItems, insertIndex, containerProps, groups, handleSaveGroup, onSectionReorder, api])
 
   // ── Removal with undo ──────────────────────────────────────────────────
-  // Removing a fixture from the Custom tab hides it; it is never deleted, so
-  // it keeps its name and id (scenes still find their values). Every removal
-  // snapshots fixtures, groups and order first, and undo restores them.
+  // 'hide' takes fixtures off the Custom tab: they keep their name and id
+  // (scenes still find their values) and still show on the Full tab.
+  // 'delete' removes them everywhere. Every removal snapshots fixtures,
+  // groups and order first, and undo restores them with the same ids.
   const [undoEntry, setUndoEntry] = useState<UndoEntry | null>(null)
   const latest = useRef({ fixtures, groups, sectionOrder })
   latest.current = { fixtures, groups, sectionOrder }
@@ -648,15 +636,17 @@ export function MainView({
     fixtureIds: string[],
     groupIds: string[],
     message: string,
+    mode: 'hide' | 'delete' = 'hide',
   ) => {
     const { fixtures: curFixtures, groups: curGroups, sectionOrder: curOrder } = latest.current
     const snapshot: UndoEntry = { message, fixtures: curFixtures, groups: curGroups, order: curOrder }
     const removedGroups = curGroups.filter((g) => groupIds.includes(g.id))
     const removed = new Set(fixtureIds)
 
-    const hidden = await Promise.all(
-      curFixtures.filter((f) => removed.has(f.id)).map((f) => api.updateFixture({ ...f, hidden: true }))
-    )
+    const hidden = mode === 'hide'
+      ? await Promise.all(curFixtures.filter((f) => removed.has(f.id)).map((f) => api.updateFixture({ ...f, hidden: true })))
+      : []
+    if (mode === 'delete') await Promise.all(fixtureIds.map((id) => api.deleteFixture(id)))
     await Promise.all(groupIds.map((id) => api.deleteGroup(id)))
     let nextGroups = curGroups.filter((g) => !groupIds.includes(g.id))
     // Take removed fixtures out of the groups that remain.
@@ -665,7 +655,9 @@ export function MainView({
         nextGroups = await api.saveGroup({ ...g, fixtureIds: g.fixtureIds.filter((id) => !removed.has(id)) })
       }
     }
-    const nextFixtures = curFixtures.map((f) => hidden.find((h) => h.id === f.id) ?? f)
+    const nextFixtures = mode === 'delete'
+      ? curFixtures.filter((f) => !removed.has(f.id))
+      : curFixtures.map((f) => hidden.find((h) => h.id === f.id) ?? f)
     const nextOrder = orderAfterUngroup(curOrder, removedGroups).filter((id) => !removed.has(id))
 
     onFixturesChange(nextFixtures)
@@ -715,7 +707,7 @@ export function MainView({
     await api.reorderGroups(groupOrder)
     nextGroups = groupOrder.map((id) => nextGroups.find((g) => g.id === id)!)
 
-    const order = deriveSectionOrder(entry.order, nextFixtures, nextGroups)
+    const order = deriveSectionOrder(entry.order, nextFixtures.filter((f) => !f.hidden), nextGroups)
     onFixturesChange(nextFixtures)
     onGroupsChange(nextGroups)
     onSectionReorder(order)
@@ -730,16 +722,44 @@ export function MainView({
     return removeItems([], [groupId], `Ungrouped "${group.name}"`)
   }, [groups, removeItems])
 
-  const handleDeleteGroupWithFixtures = useCallback((groupId: string) => {
+  const removeGroupWithFixtures = useCallback((groupId: string, mode: 'hide' | 'delete') => {
     const group = groups.find((g) => g.id === groupId)
     if (!group) return
     const n = group.fixtureIds.length
-    return removeItems(group.fixtureIds, [groupId], `Removed "${group.name}" and ${n} fixture${n === 1 ? '' : 's'}`)
+    const verb = mode === 'delete' ? 'Deleted' : 'Removed'
+    return removeItems(group.fixtureIds, [groupId], `${verb} "${group.name}" and ${n} fixture${n === 1 ? '' : 's'}`, mode)
   }, [groups, removeItems])
 
-  const handleDeleteFixture = useCallback((fixture: Fixture) => {
+  const handleHideFixture = useCallback((fixture: Fixture) => {
     return removeItems([fixture.id], [], `Removed "${fixture.name}" from Custom`)
   }, [removeItems])
+
+  const handleDeleteFixture = useCallback((fixture: Fixture) => {
+    return removeItems([fixture.id], [], `Deleted "${fixture.name}"`, 'delete')
+  }, [removeItems])
+
+  const handleDeleteFixtureById = useCallback((id: string) => {
+    const fixture = latest.current.fixtures.find((f) => f.id === id)
+    return fixture ? handleDeleteFixture(fixture) : undefined
+  }, [handleDeleteFixture])
+
+  const handleRestoreFixture = useCallback(async (id: string) => {
+    onFixturesChange(await restoreFixtures([id]))
+  }, [restoreFixtures, onFixturesChange])
+
+  // Clearing a single-channel name on the Full tab deletes the fixture, with
+  // undo, the same as Delete fixture.
+  const handleChannelRename = useCallback(async (universe: 0 | 1, channel: number, name: string) => {
+    const action = planChannelRename(fixtures, universe, channel, name)
+    if (action.kind === 'delete') {
+      await handleDeleteFixtureById(action.id)
+    } else if (action.kind === 'save') {
+      const saved = await api.updateFixture(action.fixture)
+      onFixturesChange(fixtures.some((f) => f.id === saved.id)
+        ? fixtures.map((f) => f.id === saved.id ? saved : f)
+        : [...fixtures, saved])
+    }
+  }, [fixtures, api, onFixturesChange, handleDeleteFixtureById])
 
   const handleRemoveSelected = useCallback(() => {
     const plan = computeRemovalPlan(selection.selected, customFixtures, groups)
@@ -973,6 +993,7 @@ export function MainView({
                         onFixtureRename={(fixture, name) => handleFixtureRename(fixture, name)}
                         onFixtureEdit={(fixture) => setEditingFixture(fixture)}
                         onFixtureRemoveFromGroup={handleRemoveFromGroup}
+                        onFixtureRemoveFromCustom={handleHideFixture}
                         onFixtureDelete={handleDeleteFixture}
                         onDropFixture={(fixtureId, dropIndex) => handleDropFixtureOnGroup(item.group.id, fixtureId, dropIndex)}
                         onReorderFixtures={(fixtureIds) => handleReorderGroupFixtures(item.group.id, fixtureIds)}
@@ -982,7 +1003,8 @@ export function MainView({
                         onSelect={(e) => handleItemSelect(item.id, e)}
                         dragHandleProps={editMode ? dragHandleProps : undefined}
                         onUngroup={() => handleUngroup(item.group.id)}
-                        onDeleteWithFixtures={() => handleDeleteGroupWithFixtures(item.group.id)}
+                        onRemoveWithFixtures={() => removeGroupWithFixtures(item.group.id, 'hide')}
+                        onDeleteWithFixtures={() => removeGroupWithFixtures(item.group.id, 'delete')}
                         expanded={!collapsedGroups.has(item.group.id)}
                         onExpandChange={(v) => setCollapsedGroups((prev) => {
                           const next = new Set(prev)
@@ -1003,6 +1025,7 @@ export function MainView({
                         onChange={(newValues) => handleMultiFixtureChange(item.fixture, newValues)}
                         onRename={(name) => handleFixtureRename(item.fixture, name)}
                         onEdit={() => setEditingFixture(item.fixture)}
+                        onRemoveFromCustom={() => handleHideFixture(item.fixture)}
                         onDelete={() => handleDeleteFixture(item.fixture)}
                         groupColor={getFixtureGroupColor(item.fixture.id)}
                         groupMultiplier={getFixtureGroupMultiplier(item.fixture.id)}
@@ -1022,6 +1045,7 @@ export function MainView({
                         value={getChannel(item.fixture.universe, item.fixture.channel)}
                         onChange={(v) => handleSetChannel(item.fixture, v)}
                         onRename={(name) => handleFixtureRename(item.fixture, name)}
+                        onRemoveFromCustom={() => handleHideFixture(item.fixture)}
                         onDelete={() => handleDeleteFixture(item.fixture)}
                         groupColor={getFixtureGroupColor(item.fixture.id)}
                         groupMultiplier={getFixtureGroupMultiplier(item.fixture.id)}
@@ -1127,6 +1151,8 @@ export function MainView({
             getChannel={getChannel}
             setChannel={setLocal}
             onRename={handleChannelRename}
+            onDeleteFixture={handleDeleteFixtureById}
+            onRestoreFixture={handleRestoreFixture}
           />
         </>
       )}

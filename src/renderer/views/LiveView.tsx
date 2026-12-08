@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { RawFader } from '../components/RawFader'
+import { CardMenu, type CardMenuItem } from '../components/CardMenu'
 import { useApi } from '../api/context'
 import type { Fixture } from '../../shared/types'
 import styles from './LiveView.module.css'
@@ -9,17 +10,24 @@ interface Props {
   getChannel: (universe: 0 | 1, channel: number) => number
   setChannel: (universe: 0 | 1, channel: number, value: number) => void
   onRename: (universe: 0 | 1, channel: number, name: string) => void
+  /** Deletes the fixture everywhere. */
+  onDeleteFixture?: (fixtureId: string) => void
+  /** Puts a fixture removed from the Custom tab back on it. */
+  onRestoreFixture?: (fixtureId: string) => void
 }
 
 interface ChannelName {
   label: string
   /** For a multi-channel fixture, the channel's own label to edit. */
   renameValue?: string
+  fixture: Fixture
 }
 
-export function LiveView({ fixtures, getChannel, setChannel, onRename }: Props) {
+export function LiveView({ fixtures, getChannel, setChannel, onRename, onDeleteFixture, onRestoreFixture }: Props) {
   const api = useApi()
   const [collapsed, setCollapsed] = useState<Record<0 | 1, boolean>>({ 0: false, 1: false })
+  // Which channel's name field a menu Rename opened, and a counter to open it.
+  const [rename, setRename] = useState({ key: '', n: 0 })
 
   // What each channel is called. A single-channel fixture's name is its
   // channel's name. Each channel of a multi-channel fixture shows
@@ -34,10 +42,11 @@ export function LiveView({ fixtures, getChannel, setChannel, onRename }: Props) 
           map[c.universe][c.channel] = {
             label: c.label ? `${c.label} · ${f.name}` : f.name,
             renameValue: c.label,
+            fixture: f,
           }
         }
       } else if (f.universe === 0 || f.universe === 1) {
-        map[f.universe][f.channel] = { label: f.name }
+        map[f.universe][f.channel] = { label: f.name, fixture: f }
       }
     }
     return map
@@ -49,6 +58,23 @@ export function LiveView({ fixtures, getChannel, setChannel, onRename }: Props) 
   }, [api, setChannel])
 
   const channels = Array.from({ length: 512 }, (_, i) => i + 1)
+
+  const menuFor = (key: string, owner: ChannelName): CardMenuItem[] => {
+    const f = owner.fixture
+    const items: CardMenuItem[] = [
+      { label: 'Rename', onSelect: () => setRename((prev) => ({ key, n: prev.n + 1 })) },
+    ]
+    if (f.hidden && onRestoreFixture) {
+      items.push({ label: 'Add back to Custom', detail: 'It was removed from the Custom tab', onSelect: () => onRestoreFixture(f.id) })
+    }
+    if (onDeleteFixture) {
+      const detail = f.channels
+        ? `Deletes "${f.name}" and all ${f.channels.length} of its channels`
+        : 'Removes it from Custom and Full'
+      items.push({ label: 'Delete fixture', detail, danger: true, onSelect: () => onDeleteFixture(f.id) })
+    }
+    return items
+  }
 
   return (
     <div className={styles.view}>
@@ -65,18 +91,29 @@ export function LiveView({ fixtures, getChannel, setChannel, onRename }: Props) 
           </button>
           {!collapsed[u] && (
             <div className={styles.strip}>
-              {channels.map((ch) => (
-                <RawFader
-                  key={ch}
-                  channel={ch}
-                  universe={u}
-                  value={getChannel(u, ch)}
-                  label={nameByChannel[u][ch]?.label}
-                  renameValue={nameByChannel[u][ch]?.renameValue}
-                  onChange={(v) => handleChange(u, ch, v)}
-                  onRename={(name) => onRename(u, ch, name)}
-                />
-              ))}
+              {channels.map((ch) => {
+                const owner = nameByChannel[u][ch]
+                const key = `${u}-${ch}`
+                return (
+                  <div key={ch} className={styles.channel}>
+                    <RawFader
+                      channel={ch}
+                      universe={u}
+                      value={getChannel(u, ch)}
+                      label={owner?.label}
+                      renameValue={owner?.renameValue}
+                      onChange={(v) => handleChange(u, ch, v)}
+                      onRename={(name) => onRename(u, ch, name)}
+                      renameTrigger={rename.key === key ? rename.n : 0}
+                    />
+                    <div className={styles.menuSlot}>
+                      {owner && (
+                        <CardMenu label={`Channel ${u + 1}-${ch} actions`} items={menuFor(key, owner)} />
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           )}
         </div>
