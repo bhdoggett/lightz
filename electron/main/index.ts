@@ -16,6 +16,13 @@ process.on('uncaughtException', (err) => {
 
 app.name = 'Lightz'
 
+// Release smoke test: scripts/smoke-test-app.sh starts the packaged app with
+// LIGHTZ_SMOKE_TEST=1. The app quits with 0 once its window has loaded, or 1
+// if the page fails to load or the renderer dies. A module missing from the
+// package fails at import, before this runs, and the script's timeout
+// catches it.
+const smokeTest = process.env['LIGHTZ_SMOKE_TEST'] === '1'
+
 let mainWindow: BrowserWindow | null = null
 const dmxManager = new DmxManager()
 let currentDmxStatus: DmxStatus = 'disconnected'
@@ -43,7 +50,12 @@ function createWindow(): void {
   // Re-send current status once renderer is ready — startup connect fires before renderer loads
   mainWindow.webContents.on('did-finish-load', () => {
     mainWindow?.webContents.send('dmx:status', currentDmxStatus)
+    if (smokeTest) setTimeout(() => app.exit(0), 2000)
   })
+  if (smokeTest) {
+    mainWindow.webContents.on('did-fail-load', () => app.exit(1))
+    mainWindow.webContents.on('render-process-gone', () => app.exit(1))
+  }
 
   if (process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])

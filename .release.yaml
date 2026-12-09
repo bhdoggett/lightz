@@ -46,6 +46,11 @@ localBuild:
     - spctl -a -vv -t open --context context:primary-signature dist-electron/Lightz-{version}-arm64.dmg
     - xcrun stapler validate dist-electron/Lightz-{version}.dmg
     - spctl -a -vv -t open --context context:primary-signature dist-electron/Lightz-{version}.dmg
+    # Open each packaged app and fail if it does not load. Signing checks pass
+    # on an app that crashes at start, as v0.3.0 did (a module missing from
+    # the package).
+    - sh scripts/smoke-test-app.sh dist-electron/mac-arm64/Lightz.app
+    - sh scripts/smoke-test-app.sh dist-electron/mac/Lightz.app
 release: create
 notes: release
 expectedAssets:
