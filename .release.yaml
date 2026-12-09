@@ -14,7 +14,7 @@ localBuild:
   # quietly producing an unsigned app that Apple's notary service rejects.
   # Output goes to stderr because a failed step reports only stderr's tail,
   # and electron-builder prints its errors on stdout.
-  command: "{ npm run build:mac -- -c.forceCodeSigning=true && sh scripts/notarize-dmgs.sh; } 1>&2"
+  command: "{ sh scripts/with-signing-keychain.sh npm run build:mac -- -c.forceCodeSigning=true && sh scripts/notarize-dmgs.sh; } 1>&2"
   # The zips, their blockmaps and latest-mac.yml are what the in-app updater
   # downloads (electron/updater.ts); the dmgs are for first installs.
   assetGlobs:
@@ -30,9 +30,9 @@ localBuild:
     APPLE_API_ISSUER: "AuthKey_2YFTGJA2Q3/issuer id"
     # The Developer ID key comes from 1Password, not the login keychain. Given
     # CSC_LINK (the .p12 as base64, kept as text because the vault reads every
-    # value as text) and its password, electron-builder imports it into a
-    # temporary keychain for the build, so a reset or locked login keychain
-    # can't stop the signing. Same items as Up and Running.
+    # value as text) and its password, scripts/with-signing-keychain.sh imports
+    # it into a temporary keychain for the build, so a reset or locked login
+    # keychain can't stop the signing. Same items as Up and Running.
     CSC_LINK: "Apple Developer ID Certificate/base64"
     CSC_KEY_PASSWORD: "Apple Developer Certificat .p12 password/notesPlain"
   secretFiles:
