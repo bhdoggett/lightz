@@ -15,6 +15,8 @@ import { UndoToast } from '../components/UndoToast'
 import { LiveView } from './LiveView'
 import { useApi } from '../api/context'
 import { useDragReorder } from '../hooks/useDragReorder'
+import { captureSceneValues, readFixtureLevels, stripFixturesFromScenes } from '../utils/sceneValues'
+import type { ChannelLevel } from '../utils/sceneValues'
 import type { Fixture, Scene, Group, GroupState, GroupChannelOverride, FixtureTemplate } from '../../shared/types'
 import styles from './MainView.module.css'
 
@@ -177,6 +179,9 @@ interface UndoEntry {
   fixtures: Fixture[]
   groups: Group[]
   order: string[]
+  scenes: Scene[]
+  // Levels of the removed fixtures' channels before they were set to 0.
+  levels?: ChannelLevel[]
 }
 
 // Places id at the given index within ids, removing any prior occurrence
@@ -418,16 +423,7 @@ export function MainView({
   }, [scenes, fixtures, groups, api, applyScene])
 
   const handleSave = useCallback(async (name: string, fadeDuration: number, groupStates: Record<string, GroupState>) => {
-    const values: Record<string, number> = {}
-    for (const f of fixtures) {
-      if (f.channels) {
-        for (const ch of f.channels) {
-          values[ch.id] = getChannel(ch.universe, ch.channel)
-        }
-      } else {
-        values[f.id] = getChannel(f.universe, f.channel)
-      }
-    }
+    const values = captureSceneValues(fixtures, getChannel)
     const saved = await api.saveScene({ name, fadeDuration, values, groupStates })
     if (!saved) return
     onScenesChange([...scenes, saved])
@@ -444,16 +440,7 @@ export function MainView({
   }, [scenes, api, onScenesChange, activeSceneId])
 
   const saveActiveSceneValues = useCallback(async (scene: Scene) => {
-    const values: Record<string, number> = {}
-    for (const f of fixtures) {
-      if (f.channels) {
-        for (const ch of f.channels) {
-          values[ch.id] = getChannel(ch.universe, ch.channel)
-        }
-      } else {
-        values[f.id] = getChannel(f.universe, f.channel)
-      }
-    }
+    const values = captureSceneValues(fixtures, getChannel)
     const included = scene.groupStates
     const refreshed = included
       ? Object.fromEntries(Object.keys(included).map((id) => [id, groupStates[id] ?? included[id]]))
@@ -625,12 +612,12 @@ export function MainView({
 
   // ── Removal with undo ──────────────────────────────────────────────────
   // 'hide' takes fixtures off the Custom tab: they keep their name and id
-  // (scenes still find their values) and still show on the Full tab.
-  // 'delete' removes them everywhere. Every removal snapshots fixtures,
-  // groups and order first, and undo restores them with the same ids.
+  // and still show on the Full tab, but they go dark and their values are
+  // taken out of every scene. 'delete' removes them everywhere. Every removal snapshots
+  // fixtures, groups, order and scenes first, and undo restores them.
   const [undoEntry, setUndoEntry] = useState<UndoEntry | null>(null)
-  const latest = useRef({ fixtures, groups, sectionOrder })
-  latest.current = { fixtures, groups, sectionOrder }
+  const latest = useRef({ fixtures, groups, sectionOrder, scenes, getChannel })
+  latest.current = { fixtures, groups, sectionOrder, scenes, getChannel }
 
   const removeItems = useCallback(async (
     fixtureIds: string[],
@@ -638,10 +625,17 @@ export function MainView({
     message: string,
     mode: 'hide' | 'delete' = 'hide',
   ) => {
-    const { fixtures: curFixtures, groups: curGroups, sectionOrder: curOrder } = latest.current
-    const snapshot: UndoEntry = { message, fixtures: curFixtures, groups: curGroups, order: curOrder }
+    const { fixtures: curFixtures, groups: curGroups, sectionOrder: curOrder, scenes: curScenes, getChannel: readLevel } = latest.current
     const removedGroups = curGroups.filter((g) => groupIds.includes(g.id))
     const removed = new Set(fixtureIds)
+    const levels = readFixtureLevels(curFixtures.filter((f) => removed.has(f.id)), readLevel)
+    const snapshot: UndoEntry = { message, fixtures: curFixtures, groups: curGroups, order: curOrder, scenes: curScenes, levels }
+
+    // Removed fixtures go dark.
+    for (const l of levels) {
+      setLocal(l.universe, l.channel, 0)
+      api.setChannel({ universe: l.universe, channel: l.channel, value: 0 })
+    }
 
     const hidden = mode === 'hide'
       ? await Promise.all(curFixtures.filter((f) => removed.has(f.id)).map((f) => api.updateFixture({ ...f, hidden: true })))
@@ -660,6 +654,14 @@ export function MainView({
       : curFixtures.map((f) => hidden.find((h) => h.id === f.id) ?? f)
     const nextOrder = orderAfterUngroup(curOrder, removedGroups).filter((id) => !removed.has(id))
 
+    // Removed fixtures are no longer driven by any scene.
+    const stripped = stripFixturesFromScenes(curScenes, curFixtures.filter((f) => removed.has(f.id)))
+    const updatedScenes = await Promise.all(stripped.map((sc) =>
+      api.updateScene({ id: sc.id, name: sc.name, fadeDuration: sc.fadeDuration, values: sc.values })))
+    if (stripped.length > 0) {
+      onScenesChange(curScenes.map((sc) => updatedScenes.find((u) => u?.id === sc.id) ?? sc))
+    }
+
     onFixturesChange(nextFixtures)
     onGroupsChange(nextGroups)
     onSectionReorder(nextOrder)
@@ -674,13 +676,31 @@ export function MainView({
       return next.size === prev.selected.size ? prev : { ...prev, selected: next }
     })
     setUndoEntry(snapshot)
-  }, [api, onFixturesChange, onGroupsChange, onSectionReorder])
+  }, [api, setLocal, onFixturesChange, onGroupsChange, onSectionReorder, onScenesChange])
 
   const handleUndo = useCallback(async () => {
     const entry = undoEntry
     if (!entry) return
     setUndoEntry(null)
-    const { fixtures: curFixtures, groups: curGroups } = latest.current
+    const { fixtures: curFixtures, groups: curGroups, scenes: curScenes } = latest.current
+
+    // Put the removed fixtures back at the levels they had.
+    for (const l of entry.levels ?? []) {
+      setLocal(l.universe, l.channel, l.value)
+      api.setChannel({ universe: l.universe, channel: l.channel, value: l.value })
+    }
+
+    // Put back scene values the removal took out. Name, fade and groups keep
+    // any edits made since.
+    const sceneFixes = curScenes.flatMap((cur) => {
+      const before = entry.scenes.find((sc) => sc.id === cur.id)
+      return before && JSON.stringify(before.values) !== JSON.stringify(cur.values) ? [{ cur, values: before.values }] : []
+    })
+    if (sceneFixes.length > 0) {
+      const updatedScenes = await Promise.all(sceneFixes.map(({ cur, values }) =>
+        api.updateScene({ id: cur.id, name: cur.name, fadeDuration: cur.fadeDuration, values })))
+      onScenesChange(curScenes.map((sc) => updatedScenes.find((u) => u?.id === sc.id) ?? sc))
+    }
 
     // Put back fixtures that are gone or whose Custom visibility changed.
     const changed = entry.fixtures.filter((f) => {
@@ -712,7 +732,7 @@ export function MainView({
     onGroupsChange(nextGroups)
     onSectionReorder(order)
     await api.reorderFixtureSection(order)
-  }, [undoEntry, api, onFixturesChange, onGroupsChange, onSectionReorder])
+  }, [undoEntry, api, setLocal, onFixturesChange, onGroupsChange, onSectionReorder, onScenesChange])
 
   const dismissUndo = useCallback(() => setUndoEntry(null), [])
 
@@ -771,12 +791,12 @@ export function MainView({
     const group = groups.find((g) => g.fixtureIds.includes(fixture.id))
     if (!group) return
     const order = latest.current.sectionOrder
-    setUndoEntry({ message: `Removed "${fixture.name}" from "${group.name}"`, fixtures, groups, order })
+    setUndoEntry({ message: `Removed "${fixture.name}" from "${group.name}"`, fixtures, groups, order, scenes })
     await handleSaveGroup({ ...group, fixtureIds: group.fixtureIds.filter((id) => id !== fixture.id) })
     const newOrder = insertAt(order, fixture.id, order.indexOf(group.id) + 1)
     onSectionReorder(newOrder)
     await api.reorderFixtureSection(newOrder)
-  }, [groups, fixtures, handleSaveGroup, onSectionReorder, api])
+  }, [groups, fixtures, scenes, handleSaveGroup, onSectionReorder, api])
 
   const selectionPlan = useMemo(
     () => computeRemovalPlan(selection.selected, customFixtures, groups),
