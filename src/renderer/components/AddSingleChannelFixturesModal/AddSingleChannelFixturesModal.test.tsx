@@ -28,8 +28,8 @@ describe('AddSingleChannelFixturesModal', () => {
       { id: 'a', name: 'Existing', channel: 5, universe: 0, type: 'dimmer' },
     ]
     render(<AddSingleChannelFixturesModal {...defaultProps} existingFixtures={existingFixtures} />)
-    expect(screen.getByTitle('Channel 5 unavailable')).toBeInTheDocument()
-    fireEvent.click(screen.getByTitle('Channel 5 unavailable'))
+    expect(screen.getByTitle('Channel 5: Existing, in use')).toBeInTheDocument()
+    fireEvent.click(screen.getByTitle('Channel 5: Existing, in use'))
     expect(screen.getByText('Add Fixture')).toBeDisabled()
   })
 
@@ -43,11 +43,26 @@ describe('AddSingleChannelFixturesModal', () => {
       ],
     }]
     render(<AddSingleChannelFixturesModal {...defaultProps} existingFixtures={existingFixtures} />)
-    expect(screen.getByTitle('Channel 10 unavailable')).toBeInTheDocument()
-    expect(screen.getByTitle('Channel 11 unavailable')).toBeInTheDocument()
-    expect(screen.getByTitle('Channel 12 unavailable')).toBeInTheDocument()
-    fireEvent.click(screen.getByTitle('Channel 11 unavailable'))
+    expect(screen.getByTitle('Channel 10: Wash (Red), in use')).toBeInTheDocument()
+    expect(screen.getByTitle('Channel 11: Wash (Green), in use')).toBeInTheDocument()
+    expect(screen.getByTitle('Channel 12: Wash (Blue), in use')).toBeInTheDocument()
+    fireEvent.click(screen.getByTitle('Channel 11: Wash (Green), in use'))
     expect(screen.getByText('Add Fixture')).toBeDisabled()
+  })
+
+  it('shows the name of the fixture that uses a channel', () => {
+    const existingFixtures: Fixture[] = [
+      { id: 'a', name: 'Front Wash', channel: 5, universe: 0, type: 'dimmer' },
+    ]
+    render(<AddSingleChannelFixturesModal {...defaultProps} existingFixtures={existingFixtures} />)
+    expect(screen.getByTitle('Channel 5: Front Wash, in use')).toHaveTextContent('Front Wash')
+  })
+
+  it('shows the typed name on a selected channel', () => {
+    render(<AddSingleChannelFixturesModal {...defaultProps} />)
+    fireEvent.click(screen.getByTitle('Channel 7'))
+    fireEvent.change(screen.getByPlaceholderText('Ch 007'), { target: { value: 'Key Light' } })
+    expect(screen.getByTitle('Channel 7')).toHaveTextContent('Key Light')
   })
 
   it('a range that overlaps used channels only selects the free ones', () => {
@@ -70,12 +85,12 @@ describe('AddSingleChannelFixturesModal', () => {
     ]
     const onApply = vi.fn()
     render(<AddSingleChannelFixturesModal {...defaultProps} existingFixtures={existingFixtures} onApply={onApply} />)
-    fireEvent.click(screen.getByTitle('Channel 5 unavailable'))
+    fireEvent.click(screen.getByTitle('Channel 5: Existing, in use'))
     fireEvent.click(screen.getByTitle('Channel 20'))
     fireEvent.click(screen.getByText('Add Fixture'))
     expect(onApply).toHaveBeenCalledWith([
       expect.objectContaining({ channel: 20 }),
-    ])
+    ], [])
   })
 
   it('switching universe clears the current selection', () => {
@@ -94,6 +109,32 @@ describe('AddSingleChannelFixturesModal', () => {
     fireEvent.click(screen.getByText('Add Fixture'))
     expect(onApply).toHaveBeenCalledWith([
       expect.objectContaining({ name: 'Front Wash', channel: 5, universe: 0 }),
-    ])
+    ], [])
+  })
+
+  it('adds back a fixture that was removed from Custom when its channel is clicked', () => {
+    const existingFixtures: Fixture[] = [
+      { id: 'a', name: 'Front Wash', channel: 5, universe: 0, type: 'dimmer', hidden: true },
+    ]
+    const onApply = vi.fn()
+    render(<AddSingleChannelFixturesModal {...defaultProps} existingFixtures={existingFixtures} onApply={onApply} />)
+    const cell = screen.getByTitle('Channel 5: Front Wash, removed from Custom, click to add back')
+    expect(cell).toHaveTextContent('Front Wash')
+    fireEvent.click(cell)
+    fireEvent.click(screen.getByText('Add Fixture'))
+    expect(onApply).toHaveBeenCalledWith([], ['a'])
+  })
+
+  it('a range includes removed fixtures to add back', () => {
+    const existingFixtures: Fixture[] = [
+      { id: 'a', name: 'Front Wash', channel: 5, universe: 0, type: 'dimmer', hidden: true },
+      { id: 'b', name: 'Back', channel: 6, universe: 0, type: 'dimmer' },
+    ]
+    const onApply = vi.fn()
+    render(<AddSingleChannelFixturesModal {...defaultProps} existingFixtures={existingFixtures} onApply={onApply} />)
+    fireEvent.change(screen.getByPlaceholderText('e.g. 1-8 or 1,3,5 or 1-4,7,9-12'), { target: { value: '5-7' } })
+    fireEvent.click(screen.getByText('Select'))
+    fireEvent.click(screen.getByText('Add 2 Fixtures'))
+    expect(onApply).toHaveBeenCalledWith([expect.objectContaining({ channel: 7 })], ['a'])
   })
 })

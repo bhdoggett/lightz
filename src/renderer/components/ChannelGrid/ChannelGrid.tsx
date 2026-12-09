@@ -5,6 +5,8 @@ export interface ChannelCell {
   className?: string
   style?: CSSProperties
   title: string
+  /** Fixture name shown under the channel number. */
+  name?: string
 }
 
 interface Props {
@@ -19,7 +21,7 @@ export function ChannelGrid({ label, onCellClick, getCell }: Props) {
       <div className={styles.gridLabel}>{label}</div>
       <div className={styles.grid}>
         {Array.from({ length: 512 }, (_, i) => i + 1).map((ch) => {
-          const { className, style, title } = getCell(ch)
+          const { className, style, title, name } = getCell(ch)
           return (
             <div
               key={ch}
@@ -28,7 +30,8 @@ export function ChannelGrid({ label, onCellClick, getCell }: Props) {
               onClick={() => onCellClick(ch)}
               title={title}
             >
-              {ch}
+              <span className={styles.number}>{ch}</span>
+              {name && <span className={styles.name}>{name}</span>}
             </div>
           )
         })}

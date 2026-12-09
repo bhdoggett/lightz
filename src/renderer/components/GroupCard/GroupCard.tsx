@@ -24,6 +24,7 @@ interface Props {
   onFixtureRename?: (fixture: Fixture, name: string) => void
   onFixtureEdit?: (fixture: Fixture) => void
   onFixtureRemoveFromGroup?: (fixture: Fixture) => void
+  onFixtureRemoveFromCustom?: (fixture: Fixture) => void
   onFixtureDelete?: (fixture: Fixture) => void
   onDropFixture?: (fixtureId: string, index?: number) => void
   onReorderFixtures?: (fixtureIds: string[]) => void
@@ -34,6 +35,8 @@ interface Props {
   dragHandleProps?: DragHandleProps
   /** Removes the group; its fixtures stay on the board. */
   onUngroup?: () => void
+  /** Removes the group and hides its fixtures from the Custom tab. */
+  onRemoveWithFixtures?: () => void
   /** Removes the group and deletes every fixture in it. */
   onDeleteWithFixtures?: () => void
   expanded?: boolean
@@ -46,10 +49,10 @@ export function GroupCard({
   group, fader, fixtures, getChannel,
   onFaderChange, onFull, onMute, onEdit, onRename,
   onFixtureChange, onMultiFixtureChange,
-  onFixtureRename, onFixtureEdit, onFixtureRemoveFromGroup, onFixtureDelete,
+  onFixtureRename, onFixtureEdit, onFixtureRemoveFromGroup, onFixtureRemoveFromCustom, onFixtureDelete,
   onDropFixture, onReorderFixtures,
   horizontal = false,
-  isEditing = false, selected = false, onSelect, dragHandleProps, onUngroup, onDeleteWithFixtures,
+  isEditing = false, selected = false, onSelect, dragHandleProps, onUngroup, onRemoveWithFixtures, onDeleteWithFixtures,
   expanded: expandedProp, onExpandChange,
   expandedFixtureIds, onFixtureExpandChange,
 }: Props) {
@@ -105,8 +108,11 @@ export function GroupCard({
   if (onRename) menuItems.push({ label: 'Rename', onSelect: startNameEdit })
   menuItems.push({ label: 'Edit group…', detail: 'Name, color and fixtures', onSelect: onEdit })
   if (onUngroup) menuItems.push({ label: 'Ungroup', detail: 'Removes the group; its fixtures stay', onSelect: onUngroup })
+  if (onRemoveWithFixtures && fixtures.length > 0) {
+    menuItems.push({ label: 'Remove group and fixtures', detail: `Also removes ${fixtureCount} from Custom`, onSelect: onRemoveWithFixtures })
+  }
   if (onDeleteWithFixtures && fixtures.length > 0) {
-    menuItems.push({ label: 'Delete group and fixtures', detail: `Also deletes ${fixtureCount}`, danger: true, onSelect: onDeleteWithFixtures })
+    menuItems.push({ label: 'Delete group and fixtures', detail: `Also deletes ${fixtureCount} from Full`, danger: true, onSelect: onDeleteWithFixtures })
   }
 
   const {
@@ -277,6 +283,7 @@ export function GroupCard({
                       onRename={onFixtureRename ? (name) => onFixtureRename(fixture, name) : undefined}
                       onEdit={onFixtureEdit ? () => onFixtureEdit(fixture) : undefined}
                       onRemoveFromGroup={onFixtureRemoveFromGroup ? () => onFixtureRemoveFromGroup(fixture) : undefined}
+                      onRemoveFromCustom={onFixtureRemoveFromCustom ? () => onFixtureRemoveFromCustom(fixture) : undefined}
                       onDelete={onFixtureDelete ? () => onFixtureDelete(fixture) : undefined}
                       groupColor={group.color}
                       groupMultiplier={multiplier}
@@ -296,6 +303,7 @@ export function GroupCard({
                       onChange={(v) => onFixtureChange(fixture, v)}
                       onRename={onFixtureRename ? (name) => onFixtureRename(fixture, name) : undefined}
                       onRemoveFromGroup={onFixtureRemoveFromGroup ? () => onFixtureRemoveFromGroup(fixture) : undefined}
+                      onRemoveFromCustom={onFixtureRemoveFromCustom ? () => onFixtureRemoveFromCustom(fixture) : undefined}
                       onDelete={onFixtureDelete ? () => onFixtureDelete(fixture) : undefined}
                       groupColor={group.color}
                       groupMultiplier={multiplier}

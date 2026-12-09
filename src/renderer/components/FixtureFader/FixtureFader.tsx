@@ -15,6 +15,9 @@ interface Props {
   onRename?: (name: string) => void
   /** Shown as "Remove from group" in the card menu; the fixture stays. */
   onRemoveFromGroup?: () => void
+  /** Hides the fixture from the Custom tab; it keeps its name. */
+  onRemoveFromCustom?: () => void
+  /** Deletes the fixture everywhere. */
   onDelete?: () => void
   groupColor?: string
   groupMultiplier?: number
@@ -26,7 +29,7 @@ interface Props {
 }
 
 export function FixtureFader({
-  channel, universe, name, value, onChange, onRename, onRemoveFromGroup, onDelete,
+  channel, universe, name, value, onChange, onRename, onRemoveFromGroup, onRemoveFromCustom, onDelete,
   groupColor, groupMultiplier,
   standalone = true, isEditing, selected, onSelect, dragHandleProps,
 }: Props) {
@@ -35,7 +38,8 @@ export function FixtureFader({
   const menuItems: CardMenuItem[] = []
   if (onRename) menuItems.push({ label: 'Rename', onSelect: () => setRenameTrigger((n) => n + 1) })
   if (onRemoveFromGroup) menuItems.push({ label: 'Remove from group', detail: 'The fixture stays on the board', onSelect: onRemoveFromGroup })
-  if (onDelete) menuItems.push({ label: 'Delete fixture', danger: true, onSelect: onDelete })
+  if (onRemoveFromCustom) menuItems.push({ label: 'Remove from Custom', detail: 'Keeps its name; add it back from +', onSelect: onRemoveFromCustom })
+  if (onDelete) menuItems.push({ label: 'Delete fixture', detail: 'Also removes its name from Full', danger: true, onSelect: onDelete })
 
   return (
     <FaderCard variant={standalone ? 'bordered' : 'none'} className={styles.wrapper}>
@@ -54,7 +58,7 @@ export function FixtureFader({
         dragHandleProps={dragHandleProps}
         renameTrigger={renameTrigger}
       />
-      {onRemoveFromGroup || onDelete ? (
+      {onRemoveFromGroup || onRemoveFromCustom || onDelete ? (
         <FaderFooter variant="controls">
           <div className={styles.controls}>
             <CardMenu label={`${name || 'Fixture'} actions`} items={menuItems} />

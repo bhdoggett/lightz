@@ -19,6 +19,9 @@ interface Props {
   onEdit?: () => void
   /** Shown as "Remove from group" in the card menu; the fixture stays. */
   onRemoveFromGroup?: () => void
+  /** Hides the fixture from the Custom tab; it keeps its name. */
+  onRemoveFromCustom?: () => void
+  /** Deletes the fixture everywhere. */
   onDelete?: () => void
   groupColor?: string
   groupMultiplier?: number
@@ -33,7 +36,7 @@ interface Props {
 }
 
 export function MultiFixtureFader({
-  fixture, values, onChange, onRename, onEdit, onRemoveFromGroup, onDelete, groupColor, groupMultiplier, hasRightNeighbor = true,
+  fixture, values, onChange, onRename, onEdit, onRemoveFromGroup, onRemoveFromCustom, onDelete, groupColor, groupMultiplier, hasRightNeighbor = true,
   standalone = true, isEditing, selected, onSelect, dragHandleProps,
   expanded: expandedProp, onExpandChange,
 }: Props) {
@@ -96,7 +99,8 @@ export function MultiFixtureFader({
   if (onRename) menuItems.push({ label: 'Rename', onSelect: () => setRenameTrigger((n) => n + 1) })
   if (onEdit) menuItems.push({ label: 'Edit fixture…', detail: 'Channels, roles and labels', onSelect: onEdit })
   if (onRemoveFromGroup) menuItems.push({ label: 'Remove from group', detail: 'The fixture stays on the board', onSelect: onRemoveFromGroup })
-  if (onDelete) menuItems.push({ label: 'Delete fixture', danger: true, onSelect: onDelete })
+  if (onRemoveFromCustom) menuItems.push({ label: 'Remove from Custom', detail: 'Keeps its name; add it back from +', onSelect: onRemoveFromCustom })
+  if (onDelete) menuItems.push({ label: 'Delete fixture', detail: 'Also removes its name from Full', danger: true, onSelect: onDelete })
 
   const fixtureMenu = <CardMenu label={`${fixture.name || 'Fixture'} actions`} items={menuItems} />
 

@@ -44,4 +44,16 @@ describe('ChannelGrid', () => {
     expect(cell.className).toContain('my-marker')
     expect(cell.style.getPropertyValue('--x')).toBe('red')
   })
+
+  it('shows a name under the channel number when getCell gives one', () => {
+    render(
+      <ChannelGrid
+        label="label"
+        onCellClick={vi.fn()}
+        getCell={(ch) => ch === 3 ? { title: 'Channel 3', name: 'Front Wash' } : { title: `Channel ${ch}` }}
+      />
+    )
+    expect(screen.getByTitle('Channel 3')).toHaveTextContent('3Front Wash')
+    expect(screen.getByTitle('Channel 4')).toHaveTextContent(/^4$/)
+  })
 })

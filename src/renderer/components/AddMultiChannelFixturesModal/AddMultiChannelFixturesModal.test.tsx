@@ -148,7 +148,22 @@ describe('AddMultiChannelFixturesModal', () => {
           expect.objectContaining({ role: 'blue', channel: 7 }),
         ]),
       }),
-    ])
+    ], [])
+  })
+
+  it('adds back a removed multi-channel fixture when any of its channels is clicked', () => {
+    const existingFixtures: Fixture[] = [{
+      id: 'w', name: 'Wash', channel: 10, universe: 0, type: 'dimmer', hidden: true,
+      channels: [
+        { id: 'c1', role: 'red', label: 'Red', channel: 10, universe: 0, linked: true },
+        { id: 'c2', role: 'green', label: 'Green', channel: 11, universe: 0, linked: true },
+      ],
+    }]
+    const onApply = vi.fn()
+    render(<AddMultiChannelFixturesModal {...defaultProps} existingFixtures={existingFixtures} onApply={onApply} />)
+    fireEvent.click(screen.getByTitle('Channel 11: Wash (Green), removed from Custom, click to add back'))
+    fireEvent.click(screen.getByText('Add Fixture'))
+    expect(onApply).toHaveBeenCalledWith([], ['w'])
   })
 
   it('switching universe clears all drafts', () => {

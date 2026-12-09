@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Modal } from '../Modal'
 import { ChannelGrid, type ChannelCell } from '../ChannelGrid'
 import type { Fixture, FixtureChannel, FixtureTemplate, ChannelRole } from '../../../shared/types'
-import { getUsedChannels, isStartChannelAvailable } from '../../utils/fixtureChannelAvailability'
+import { getUsedChannels, getChannelOwners, describeOwner, isStartChannelAvailable } from '../../utils/fixtureChannelAvailability'
 import styles from './CreateFixtureModal.module.css'
 import gridStyles from '../ChannelGrid/ChannelGrid.module.css'
 
@@ -60,6 +60,7 @@ export function CreateFixtureModal({ templates, existingFixtures, initialFixture
   const [templateName, setTemplateName] = useState('')
 
   const usedChannels = getUsedChannels(existingFixtures, universe, initialFixture?.id)
+  const owners = getChannelOwners(existingFixtures, universe, initialFixture?.id)
   const count = Math.max(channels.length, 1)
 
   const unavailableStarts = new Set<number>()
@@ -117,9 +118,11 @@ export function CreateFixtureModal({ templates, existingFixtures, initialFixture
   const getCell = (ch: number): ChannelCell => {
     const inRange = startChannel !== null && ch >= startChannel && ch < startChannel + count
     const isUnavailable = !inRange && unavailableStarts.has(ch)
+    const owner = owners.get(ch)
     return {
       className: inRange ? gridStyles.selected : isUnavailable ? gridStyles.unavailable : '',
-      title: isUnavailable ? `Channel ${ch} unavailable` : `Channel ${ch}`,
+      title: owner ? describeOwner(ch, owner) : isUnavailable ? `Channel ${ch} unavailable` : `Channel ${ch}`,
+      name: owner?.fixtureName ?? (inRange && ch === startChannel ? name.trim() || undefined : undefined),
     }
   }
 

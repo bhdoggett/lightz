@@ -56,13 +56,23 @@ describe('FixtureFader', () => {
     expect(screen.getByTestId('fader-footer-filler')).toBeInTheDocument()
   })
 
-  it('replaces the filler with a menu when the fixture can be deleted', () => {
-    const onDelete = vi.fn()
-    render(<FixtureFader channel={5} name="Chandelier L" value={0} onChange={vi.fn()} onDelete={onDelete} />)
+  it('replaces the filler with a menu when the fixture can be removed', () => {
+    const onRemoveFromCustom = vi.fn()
+    render(<FixtureFader channel={5} name="Chandelier L" value={0} onChange={vi.fn()} onRemoveFromCustom={onRemoveFromCustom} />)
     expect(screen.queryByTestId('fader-footer-filler')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Chandelier L actions' }))
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete fixture' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /Remove from Custom/ }))
+    expect(onRemoveFromCustom).toHaveBeenCalled()
+  })
+
+  it('offers Delete fixture separately from Remove from Custom', () => {
+    const onRemoveFromCustom = vi.fn()
+    const onDelete = vi.fn()
+    render(<FixtureFader channel={5} name="Chandelier L" value={0} onChange={vi.fn()} onRemoveFromCustom={onRemoveFromCustom} onDelete={onDelete} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Chandelier L actions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /Delete fixture/ }))
     expect(onDelete).toHaveBeenCalled()
+    expect(onRemoveFromCustom).not.toHaveBeenCalled()
   })
 
   it('shows a standalone border by default', () => {
