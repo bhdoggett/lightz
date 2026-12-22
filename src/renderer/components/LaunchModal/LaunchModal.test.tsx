@@ -37,6 +37,8 @@ function makeApi(overrides: Partial<LightzApi> = {}): LightzApi {
     onMenuSaveScene: vi.fn(), onMenuAddScene: vi.fn(),
     onMenuAddChannels: vi.fn(), onMenuAddFixture: vi.fn(),
     onMenuAddGroup: vi.fn(),
+    reorderFixtureSection: vi.fn(), setShowGroupStrip: vi.fn(),
+    getUpdateStatus: vi.fn(), installUpdate: vi.fn(), onUpdateStatus: vi.fn(),
     ...overrides,
   }
 }

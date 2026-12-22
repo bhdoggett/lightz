@@ -18,7 +18,7 @@ beforeAll(() => {
   server = app.listen(0)
 })
 
-afterAll(() => server.close())
+afterAll(() => { server.close() })
 
 describe('GET /scenes', () => {
   it('returns scene list', async () => {

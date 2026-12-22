@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import Store from 'electron-store'
 
-import { getConfig, saveFixture, deleteFixture, saveScene, deleteScene, setCompanionPort, updateScene, reorderScenes, saveGroup, deleteGroup, saveFixtureTemplate, deleteFixtureTemplate, saveFixtureSectionOrder, saveShowGroupStrip } from '../store'
+import { getConfig, saveFixture, deleteFixture, saveScene, setCompanionPort, updateScene, reorderScenes, saveGroup, deleteGroup, saveFixtureTemplate, deleteFixtureTemplate, saveFixtureSectionOrder, saveShowGroupStrip } from '../store'
 import type { Fixture, Group, FixtureTemplate } from '../../src/shared/types'
 
 vi.mock('electron-store', () => {

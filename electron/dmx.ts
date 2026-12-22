@@ -18,7 +18,6 @@ export class DmxManager {
   private sendInterval: ReturnType<typeof setInterval> | null = null
   private sendInterval2: ReturnType<typeof setInterval> | null = null
   private sendTimeout: ReturnType<typeof setTimeout> | null = null
-  private status: DmxStatus = 'disconnected'
   private onStatusChange?: (status: DmxStatus) => void
   private groupOverrides: Record<string, GroupChannelOverride> = {}
   private incomingBuffer: Buffer = Buffer.alloc(0)
@@ -310,7 +309,6 @@ export class DmxManager {
   }
 
   private setStatus(status: DmxStatus): void {
-    this.status = status
     this.onStatusChange?.(status)
   }
 }

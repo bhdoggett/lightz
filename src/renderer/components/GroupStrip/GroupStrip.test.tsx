@@ -24,6 +24,7 @@ const defaultProps = {
   onGroupMute: vi.fn(),
   onSaveGroup: vi.fn(),
   onDeleteGroup: vi.fn(),
+  onReorder: vi.fn(),
 }
 
 describe('GroupStrip', () => {
