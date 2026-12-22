@@ -2,6 +2,7 @@ versionFiles:
   - { path: package.json, kind: json, key: version }
 lockfiles: [npm]
 verify:
+  - npm run typecheck
   - npm run build
   - npx vitest run
 build: local

@@ -1,5 +1,5 @@
 import type { LightzApi } from './types'
-import type { Config, Scene, Fixture, Group, FixtureTemplate, GroupChannelOverride, ShowInfo } from '../../shared/types'
+import type { Config, Scene, Group, ShowInfo } from '../../shared/types'
 import { interpolate, clampValue } from '../../shared/dmx-utils'
 import { makeSceneId, sceneNameTaken } from '../../shared/slug'
 import { demoConfig } from './demo-config'

@@ -93,7 +93,7 @@ export function LightVisualizer({ fixtures, getChannel, overrideMap = {}, onFixt
     canRemoveLeftCol, canRemoveRightCol, canRemoveTopRow, canRemoveBottomRow,
   } = useGridEditor({ fixtures, onFixtureVizChange })
 
-  const { marquee, selectedStage, setSelectedStage, startMarquee, clearStageSelection } = useMarqueeSelect({
+  const { marquee, selectedStage, setSelectedStage, startMarquee } = useMarqueeSelect({
     fixtures: placedFixtures, gridCols, gridRows, isEditing, ownerWindow, stageRef,
   })
 

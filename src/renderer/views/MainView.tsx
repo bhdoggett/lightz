@@ -197,7 +197,7 @@ export function insertAt(ids: string[], id: string, index?: number): string[] {
 export function MainView({
   fixtures, scenes, groups,
   onScenesChange, onFixturesChange, onGroupsChange,
-  currentShowName = null, onSave, getChannel, setChannel: setLocal, applyScene, onOverrideMapChange,
+  getChannel, setChannel: setLocal, applyScene, onOverrideMapChange,
   fixtureSectionOrder: storedOrder,
   onSectionReorder,
   companionPort,

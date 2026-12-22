@@ -11,11 +11,15 @@
     "build": "electron-vite build",
     "preview": "electron-vite preview",
     "test": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test:ui": "vitest --ui",
     "dev:web": "vite --config vite.web.config.ts",
     "build:web": "vite build --config vite.web.config.ts",
     "build:mac": "npm run build && electron-builder --mac --publish never",
     "postinstall": "electron-builder install-app-deps"
+  },
+  "engines": {
+    "node": ">=20 <23"
   },
   "dependencies": {
     "electron-store": "^8.2.0",

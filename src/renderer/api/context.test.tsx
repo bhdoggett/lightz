@@ -61,6 +61,11 @@ function makeMockApi(): LightzApi {
     onMenuAddChannels: () => {},
     onMenuAddFixture: () => {},
     onMenuAddGroup: () => {},
+    reorderFixtureSection: async () => {},
+    setShowGroupStrip: async () => {},
+    getUpdateStatus: async () => ({ state: 'idle' }),
+    installUpdate: async () => {},
+    onUpdateStatus: () => {},
   }
 }
 
