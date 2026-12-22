@@ -21,7 +21,8 @@ function SceneDialog({ initialName = '', initialFade = 0, initialGroupStates, gr
   const [name, setName] = useState(initialName)
   const [fade, setFade] = useState(initialFade)
   const [checkedGroupIds, setCheckedGroupIds] = useState<Set<string>>(
-    () => new Set(initialGroupStates ? Object.keys(initialGroupStates) : [])
+    // New scenes include every group by default; editing keeps the scene's own selection.
+    () => new Set(initialGroupStates ? Object.keys(initialGroupStates) : groups.map((g) => g.id))
   )
   const nameRef = useRef<HTMLInputElement>(null)
 

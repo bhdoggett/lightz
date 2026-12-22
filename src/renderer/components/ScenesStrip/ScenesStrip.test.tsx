@@ -161,25 +161,35 @@ describe('ScenesStrip group buttons', () => {
     expect(screen.getByRole('button', { name: /Stage Right/i })).toBeInTheDocument()
   })
 
-  it('group buttons default to not pressed', () => {
+  it('group buttons default to pressed for a new scene', () => {
     render(<ScenesStrip {...defaultProps} groups={groups} currentGroupStates={currentGroupStates} saveTrigger={1} />)
-    expect(screen.getByRole('button', { name: /Stage Left/i })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: /Stage Right/i })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: /Stage Left/i })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /Stage Right/i })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('calls onSave with groupStates for selected groups only', async () => {
     const onSave = vi.fn()
     render(<ScenesStrip {...defaultProps} groups={groups} currentGroupStates={currentGroupStates} onSave={onSave} saveTrigger={1} />)
     fireEvent.change(screen.getByPlaceholderText('Scene name'), { target: { value: 'My Scene' } })
-    await userEvent.click(screen.getByRole('button', { name: /Stage Left/i }))
+    await userEvent.click(screen.getByRole('button', { name: /Stage Right/i }))
     await userEvent.click(screen.getByRole('button', { name: /^save$/i }))
     expect(onSave).toHaveBeenCalledWith('My Scene', 0, { g1: { fader: 75 } })
   })
 
-  it('calls onSave with empty groupStates when no groups selected', async () => {
+  it('calls onSave with all groups by default', async () => {
     const onSave = vi.fn()
     render(<ScenesStrip {...defaultProps} groups={groups} currentGroupStates={currentGroupStates} onSave={onSave} saveTrigger={1} />)
     fireEvent.change(screen.getByPlaceholderText('Scene name'), { target: { value: 'My Scene' } })
+    await userEvent.click(screen.getByRole('button', { name: /^save$/i }))
+    expect(onSave).toHaveBeenCalledWith('My Scene', 0, { g1: { fader: 75 }, g2: { fader: 100 } })
+  })
+
+  it('calls onSave with empty groupStates when all groups deselected', async () => {
+    const onSave = vi.fn()
+    render(<ScenesStrip {...defaultProps} groups={groups} currentGroupStates={currentGroupStates} onSave={onSave} saveTrigger={1} />)
+    fireEvent.change(screen.getByPlaceholderText('Scene name'), { target: { value: 'My Scene' } })
+    await userEvent.click(screen.getByRole('button', { name: /Stage Left/i }))
+    await userEvent.click(screen.getByRole('button', { name: /Stage Right/i }))
     await userEvent.click(screen.getByRole('button', { name: /^save$/i }))
     expect(onSave).toHaveBeenCalledWith('My Scene', 0, {})
   })

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { EventEmitter } from 'events'
 import type { DmxStatus } from '../../src/shared/types'
 
@@ -99,6 +99,66 @@ describe('DmxManager', () => {
       manager.setGroupOverrides({ '0-2': { kind: 'mute' } })
       expect(manager.getEffectiveValue(0, 1)).toBe(200) // override gone
       expect(manager.getEffectiveValue(0, 2)).toBe(0)
+    })
+  })
+
+  describe('scene fade with group overrides', () => {
+    const resolve = (id: string) =>
+      id === 'dim' ? { channel: 1, universe: 0 as const, type: 'dimmer' }
+      : id === 'sw' ? { channel: 2, universe: 0 as const, type: 'switch' }
+      : undefined
+
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('does not flash to full when a dimmed group fader resets at scene start', () => {
+      // Group fader at 20%: raw 255 comes out as 51.
+      manager.setChannel(0, 1, 255)
+      manager.setGroupOverrides({ '0-1': { kind: 'percent', multiplier: 0.2 } })
+      expect(manager.getEffectiveValue(0, 1)).toBe(51)
+
+      // "All off" scene with a fade; the renderer then resets the fader to 100%.
+      manager.activateScene({ dim: 0 }, 1000, resolve)
+      manager.setGroupOverrides({ '0-1': { kind: 'percent', multiplier: 1 } })
+      expect(manager.getEffectiveValue(0, 1)).toBe(51)
+
+      vi.advanceTimersByTime(500)
+      expect(manager.getEffectiveValue(0, 1)).toBeLessThanOrEqual(51)
+      expect(manager.getEffectiveValue(0, 1)).toBeGreaterThan(0)
+
+      vi.advanceTimersByTime(600)
+      expect(manager.getEffectiveValue(0, 1)).toBe(0)
+    })
+
+    it('fades output, not just raw value, when the group fader rises', () => {
+      manager.setChannel(0, 1, 200)
+      manager.setGroupOverrides({ '0-1': { kind: 'percent', multiplier: 0 } })
+      manager.activateScene({ dim: 200 }, 1000, resolve)
+      manager.setGroupOverrides({ '0-1': { kind: 'percent', multiplier: 1 } })
+      expect(manager.getEffectiveValue(0, 1)).toBe(0)
+      vi.advanceTimersByTime(500)
+      expect(manager.getEffectiveValue(0, 1)).toBe(100)
+      vi.advanceTimersByTime(600)
+      expect(manager.getEffectiveValue(0, 1)).toBe(200)
+    })
+
+    it('switch channels still change at once during a fade', () => {
+      manager.setChannel(0, 2, 0)
+      manager.activateScene({ sw: 255 }, 1000, resolve)
+      expect(manager.getEffectiveValue(0, 2)).toBe(255)
+    })
+
+    it('instant scenes apply group changes at once', () => {
+      manager.setChannel(0, 1, 255)
+      manager.setGroupOverrides({ '0-1': { kind: 'percent', multiplier: 0.2 } })
+      manager.activateScene({ dim: 100 }, 0, resolve)
+      manager.setGroupOverrides({ '0-1': { kind: 'percent', multiplier: 1 } })
+      expect(manager.getEffectiveValue(0, 1)).toBe(100)
     })
   })
 

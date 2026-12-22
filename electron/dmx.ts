@@ -25,6 +25,17 @@ export class DmxManager {
   private frameHandler: ((frame: EnttecFrame) => void) | null = null
   private closingAfterVerifyFailure = false
   private verifyTimeout: ReturnType<typeof setTimeout> | null = null
+  // While a scene fades, output moves from what was actually on stage at the
+  // start to the live target (raw value through the current group overrides).
+  // Group faders change at once when a scene loads, so fading only the raw
+  // values would make a dimmed group jump to its full level first.
+  private outputFade: {
+    startOutput: [number[], number[]]
+    targets: [UniverseState, UniverseState]
+    startTime: number
+    duration: number
+    instant: Set<string>
+  } | null = null
 
   connect(devicePath: string, onStatus: (s: DmxStatus) => void): void {
     this.onStatusChange = onStatus
@@ -167,20 +178,30 @@ export class DmxManager {
     if (this.sendInterval2) { clearInterval(this.sendInterval2); this.sendInterval2 = null }
   }
 
-  private applyOverride(universe: 0 | 1, channel: number): number {
+  private applyOverride(universe: 0 | 1, channel: number, raw = this.universes[universe][channel] ?? 0): number {
     const key = `${universe}-${channel}`
     const o = this.groupOverrides[key]
-    if (!o) return this.universes[universe][channel] ?? 0
+    if (!o) return raw
     if (o.kind === 'full') return 255
     if (o.kind === 'mute') return 0
-    return clampValue(Math.round((this.universes[universe][channel] ?? 0) * o.multiplier))
+    return clampValue(Math.round(raw * o.multiplier))
+  }
+
+  private outputValue(universe: 0 | 1, channel: number): number {
+    const fade = this.outputFade
+    if (!fade || fade.instant.has(`${universe}-${channel}`)) return this.applyOverride(universe, channel)
+    const progress = (Date.now() - fade.startTime) / fade.duration
+    if (progress >= 1) return this.applyOverride(universe, channel)
+    // Fade toward the scene's final value, not the half-faded raw value.
+    const end = this.applyOverride(universe, channel, fade.targets[universe][channel])
+    return clampValue(interpolate(fade.startOutput[universe][channel], end, progress))
   }
 
   private buildUniversePacket(universe: 0 | 1): Buffer {
     const label = UNIVERSE_PORT_LABELS[universe]
     const data = Buffer.alloc(513, 0)
     for (let i = 1; i <= 512; i++) {
-      data[i] = this.applyOverride(universe, i)
+      data[i] = this.outputValue(universe, i)
     }
     const hdr = Buffer.from([
       START,
@@ -221,12 +242,23 @@ export class DmxManager {
       this.fadeInterval = null
     }
 
+    // Capture before any channel changes below.
+    const startOutput: [number[], number[]] = [[], []]
+    if (fadeDuration > 0) {
+      for (const u of [0, 1] as const) {
+        for (let ch = 1; ch <= 512; ch++) startOutput[u][ch] = this.outputValue(u, ch)
+      }
+    }
+    this.outputFade = null
+
+    const instant = new Set<string>()
     const targets: [UniverseState, UniverseState] = [{}, {}]
     for (const [fixtureId, value] of Object.entries(targetValues)) {
       const fixture = resolveChannel(fixtureId)
       if (!fixture) continue
       if (fixture.type === 'switch') {
         this.setChannel(fixture.universe, fixture.channel, value)
+        instant.add(`${fixture.universe}-${fixture.channel}`)
       } else {
         targets[fixture.universe][fixture.channel] = value
       }
@@ -246,6 +278,7 @@ export class DmxManager {
       { ...this.universes[1] },
     ]
     const startTime = Date.now()
+    this.outputFade = { startOutput, targets, startTime, duration: fadeDuration, instant }
 
     this.fadeInterval = setInterval(() => {
       const elapsed = Date.now() - startTime
@@ -263,6 +296,7 @@ export class DmxManager {
       if (progress >= 1 && this.fadeInterval) {
         clearInterval(this.fadeInterval)
         this.fadeInterval = null
+        this.outputFade = null
       }
     }, 16)
   }
@@ -272,7 +306,7 @@ export class DmxManager {
   }
 
   getEffectiveValue(universe: 0 | 1, channel: number): number {
-    return clampValue(this.applyOverride(universe, channel))
+    return clampValue(this.outputValue(universe, channel))
   }
 
   private setStatus(status: DmxStatus): void {
