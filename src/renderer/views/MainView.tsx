@@ -445,10 +445,15 @@ export function MainView({
   const activeSceneModified = !!activeSceneChanges
     && (activeSceneChanges.fixtures.length > 0 || activeSceneChanges.groups.length > 0)
 
-  const saveSceneRef = useRef(handleSaveSceneValues)
-  saveSceneRef.current = handleSaveSceneValues
+  // The menu's Update Scene… opens the same confirm as the Update button.
+  const activeSceneIdRef = useRef(activeSceneId)
+  activeSceneIdRef.current = activeSceneId
   useEffect(() => {
-    api.onMenuSaveScene(() => saveSceneRef.current())
+    api.onMenuSaveScene(() => {
+      if (!activeSceneIdRef.current) return
+      setSectionsCollapsed((prev) => ({ ...prev, scenes: false }))
+      setSceneUpdateTrigger((n) => n + 1)
+    })
   }, [])
 
   const handleSceneDelete = useCallback(async (id: string) => {

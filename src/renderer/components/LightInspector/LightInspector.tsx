@@ -1,6 +1,6 @@
 import type { Fixture } from '../../../shared/types'
 import type { ChannelLevel } from '../../utils/sceneValues'
-import { fixtureBrightness, setFixtureBrightness, hasColor, fixtureColor, setFixtureColor } from '../../utils/fixtureLevels'
+import { brightnessRatios, fixtureBrightness, setFixtureBrightness, hasColor, fixtureColor, setFixtureColor } from '../../utils/fixtureLevels'
 import { roleToFillColor } from '../../utils/colorSync'
 import { Slider } from '../Slider'
 import styles from './LightInspector.module.css'
@@ -10,6 +10,9 @@ interface Props {
   getChannel: (universe: 0 | 1, channel: number) => number
   onSetChannels: (levels: ChannelLevel[]) => void
   onClose: () => void
+  // Each fixture's colour balance from before it was turned off, kept by the
+  // caller so that it outlives this panel. Off then back up keeps the colour.
+  balances?: Record<string, Record<string, number>>
 }
 
 const percent = (v: number) => `${Math.round((v / 255) * 100)}%`
@@ -17,7 +20,7 @@ const percent = (v: number) => `${Math.round((v / 255) * 100)}%`
 // Edits the lights selected in the visualizer: brightness for all of them,
 // colour when they all have colour channels, and each channel when only one
 // multi-channel light is selected.
-export function LightInspector({ fixtures, getChannel, onSetChannels, onClose }: Props) {
+export function LightInspector({ fixtures, getChannel, onSetChannels, onClose, balances = {} }: Props) {
   if (fixtures.length === 0) return null
   const single = fixtures.length === 1 ? fixtures[0] : null
   const brightness = Math.round(
@@ -25,9 +28,13 @@ export function LightInspector({ fixtures, getChannel, onSetChannels, onClose }:
   )
   const allColor = fixtures.every(hasColor)
   const color = allColor ? fixtureColor(fixtures[0], getChannel) : null
+  for (const f of fixtures) {
+    const ratios = brightnessRatios(f, getChannel)
+    if (ratios) balances[f.id] = ratios
+  }
 
   const setBrightness = (level: number) =>
-    onSetChannels(fixtures.flatMap((f) => setFixtureBrightness(f, getChannel, level)))
+    onSetChannels(fixtures.flatMap((f) => setFixtureBrightness(f, getChannel, level, balances[f.id])))
   const setColor = (hex: string) => onSetChannels(fixtures.flatMap((f) => setFixtureColor(f, hex)))
 
   return (

@@ -31,18 +31,34 @@ export function fixtureBrightness(fixture: Fixture, read: ReadChannel): number {
   return Math.max(0, ...brightnessChannels(fixture).map((c) => read(c.universe, c.channel)))
 }
 
-// The channel levels that set a fixture's brightness to `level` (0–255). A
-// multi-channel fixture keeps the balance between its channels, so its colour
-// stays the same, as with its master fader on the board. From all-off, every
-// brightness channel goes to `level`.
-export function setFixtureBrightness(fixture: Fixture, read: ReadChannel, level: number): ChannelLevel[] {
-  if (!fixture.channels) return [{ universe: fixture.universe, channel: fixture.channel, value: level }]
+// A fixture's colour balance: each brightness channel as a share (0–1) of the
+// highest one. Null when the fixture is off, since off has no balance.
+export function brightnessRatios(fixture: Fixture, read: ReadChannel): Record<string, number> | null {
+  if (!fixture.channels) return null
   const channels = brightnessChannels(fixture)
   const values = channelValues(fixture, read)
   const max = Math.max(0, ...channels.map((c) => values[c.id] ?? 0))
+  if (max === 0) return null
+  return Object.fromEntries(channels.map((c) => [c.id, (values[c.id] ?? 0) / max]))
+}
+
+// The channel levels that set a fixture's brightness to `level` (0–255). A
+// multi-channel fixture keeps the balance between its channels, so its colour
+// stays the same, as with its master fader on the board. A fixture that is
+// off has no balance of its own, so it uses `remembered` (the balance it had
+// before it went off) or, without one, brings every channel up evenly.
+export function setFixtureBrightness(
+  fixture: Fixture,
+  read: ReadChannel,
+  level: number,
+  remembered?: Record<string, number> | null,
+): ChannelLevel[] {
+  if (!fixture.channels) return [{ universe: fixture.universe, channel: fixture.channel, value: level }]
+  const channels = brightnessChannels(fixture)
+  const ratios = brightnessRatios(fixture, read) ?? remembered ?? null
   const moved = Object.fromEntries(channels.map((c) => [
     c.id,
-    max === 0 ? level : Math.min(255, Math.max(0, Math.round(level * (values[c.id] ?? 0) / max))),
+    Math.min(255, Math.max(0, Math.round(level * (ratios ? ratios[c.id] ?? 0 : 1)))),
   ]))
   return toLevels(fixture.channels, moved)
 }

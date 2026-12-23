@@ -43,6 +43,24 @@ describe('LightInspector', () => {
     expect(onSetChannels).toHaveBeenCalledWith([{ universe: 0, channel: 11, value: 90 }])
   })
 
+  it('keeps a colour light’s colour through Off and back to Full', async () => {
+    const levels: Record<number, number> = { 10: 200, 11: 100, 12: 0 }
+    const balances = {}
+    const getChannel = (_u: 0 | 1, ch: number) => levels[ch] ?? 0
+    const apply = (changes: { channel: number; value: number }[]) => {
+      for (const c of changes) levels[c.channel] = c.value
+    }
+    const { rerender } = render(
+      <LightInspector fixtures={[par]} getChannel={getChannel} onSetChannels={apply} onClose={vi.fn()} balances={balances} />
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Off' }))
+    expect(levels).toEqual({ 10: 0, 11: 0, 12: 0 })
+    // A fresh panel, as after closing and reopening it.
+    rerender(<LightInspector fixtures={[par]} getChannel={(u, ch) => getChannel(u, ch)} onSetChannels={apply} onClose={vi.fn()} balances={balances} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Full' }))
+    expect(levels).toEqual({ 10: 255, 11: 128, 12: 0 })
+  })
+
   it('hides colour when a selected light has none', () => {
     render(<LightInspector fixtures={[par, front]} getChannel={read({})} onSetChannels={vi.fn()} onClose={vi.fn()} />)
     expect(screen.queryByLabelText('Colour')).not.toBeInTheDocument()
