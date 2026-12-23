@@ -15,7 +15,7 @@ import { UndoToast } from '../components/UndoToast'
 import { LiveView } from './LiveView'
 import { useApi } from '../api/context'
 import { useDragReorder } from '../hooks/useDragReorder'
-import { captureSceneValues, readFixtureLevels, stripFixturesFromScenes } from '../utils/sceneValues'
+import { captureSceneValues, readFixtureLevels, stripFixturesFromScenes, groupStatesAfterScene, sceneChanges } from '../utils/sceneValues'
 import type { ChannelLevel } from '../utils/sceneValues'
 import type { Fixture, Scene, Group, GroupState, GroupChannelOverride, FixtureTemplate } from '../../shared/types'
 import styles from './MainView.module.css'
@@ -251,13 +251,7 @@ export function MainView({
       if (!scene) return
       setActiveSceneId(sceneId)
       applyScene(scene.values, fixtures)
-      setGroupStates(() => {
-        const next: Record<string, GroupState> = {}
-        for (const g of groups) {
-          next[g.id] = scene.groupStates?.[g.id] ?? { fader: 100 }
-        }
-        return next
-      })
+      setGroupStates((prev) => groupStatesAfterScene(groups, scene, prev))
     })
   }, [scenes, fixtures, groups, applyScene])
 
@@ -412,13 +406,7 @@ export function MainView({
     if (!scene) return
     setActiveSceneId(id)
     applyScene(scene.values, fixtures)
-    setGroupStates(() => {
-      const next: Record<string, GroupState> = {}
-      for (const g of groups) {
-        next[g.id] = scene.groupStates?.[g.id] ?? { fader: 100 }
-      }
-      return next
-    })
+    setGroupStates((prev) => groupStatesAfterScene(groups, scene, prev))
     await api.loadScene(id)
   }, [scenes, fixtures, groups, api, applyScene])
 

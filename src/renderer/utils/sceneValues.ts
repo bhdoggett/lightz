@@ -1,4 +1,4 @@
-import type { Fixture, Scene } from '../../shared/types'
+import type { Fixture, Group, GroupState, Scene } from '../../shared/types'
 
 // The keys a fixture's values are stored under in a scene: the fixture id for
 // a single-channel fixture, or each channel id for a multi-channel fixture.
@@ -51,4 +51,52 @@ export function readFixtureLevels(
   return fixtures.flatMap((f) => (f.channels ?? [f]).map((c) => ({
     universe: c.universe, channel: c.channel, value: getChannel(c.universe, c.channel),
   })))
+}
+
+// The group fader levels after a scene loads. Groups the scene sets take the
+// scene's level; groups it leaves out keep the level they had.
+export function groupStatesAfterScene(
+  groups: Group[],
+  scene: Scene,
+  current: Record<string, GroupState>,
+): Record<string, GroupState> {
+  const next: Record<string, GroupState> = {}
+  for (const g of groups) {
+    next[g.id] = scene.groupStates?.[g.id] ?? current[g.id] ?? { fader: 100 }
+  }
+  return next
+}
+
+export interface SceneChanges {
+  // Names of fixtures whose live level differs from the scene.
+  fixtures: string[]
+  // Names of groups the scene sets whose fader differs from the scene.
+  groups: string[]
+}
+
+// What differs between the lights as they are now and the given scene. Only
+// what the scene stores is compared: a fixture or group it leaves out is
+// never a change.
+export function sceneChanges(
+  scene: Scene,
+  fixtures: Fixture[],
+  groups: Group[],
+  getChannel: (universe: 0 | 1, channel: number) => number,
+  groupStates: Record<string, GroupState>,
+): SceneChanges {
+  const changedFixtures: string[] = []
+  for (const f of fixtures) {
+    if (f.hidden) continue
+    const channels = f.channels ?? [{ id: f.id, universe: f.universe, channel: f.channel }]
+    const differs = channels.some((c) =>
+      c.id in scene.values && scene.values[c.id] !== getChannel(c.universe, c.channel))
+    if (differs) changedFixtures.push(f.name)
+  }
+  const changedGroups = groups
+    .filter((g) => {
+      const saved = scene.groupStates?.[g.id]
+      return saved !== undefined && saved.fader !== (groupStates[g.id]?.fader ?? 100)
+    })
+    .map((g) => g.name)
+  return { fixtures: changedFixtures, groups: changedGroups }
 }
