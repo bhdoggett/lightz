@@ -121,7 +121,7 @@ app.whenReady().then(() => {
         { role: 'paste' },
         { role: 'selectAll' },
         { type: 'separator' },
-        { label: 'Save Scene', accelerator: 'CmdOrCtrl+Shift+S', click: send('menu:saveScene') },
+        { label: 'Update Scene…', accelerator: 'CmdOrCtrl+Shift+S', click: send('menu:saveScene') },
         { label: 'Add Scene…', click: send('menu:addScene') },
         { label: 'Add Channels…', click: send('menu:addChannels') },
         { label: 'Add Custom Fixture…', click: send('menu:addFixture') },

@@ -10,21 +10,27 @@ interface Props {
   fillColor?: string
   disabled?: boolean
   groupMultiplier?: number
+  // Horizontal sliders fill the width of their container; `height` and
+  // `stretch` apply only to vertical ones.
+  orientation?: 'vertical' | 'horizontal'
+  ariaLabel?: string
   onChange: (value: number) => void
 }
 
-export function Slider({ value, min = 0, max = 255, height = 120, stretch = false, fillColor, disabled = false, groupMultiplier, onChange }: Props) {
+export function Slider({ value, min = 0, max = 255, height = 120, stretch = false, fillColor, disabled = false, groupMultiplier, orientation = 'vertical', ariaLabel, onChange }: Props) {
   const fillPct = `${((value - min) / (max - min)) * 100}%`
   const effectivePct = groupMultiplier !== undefined
     ? `${((value - min) / (max - min)) * groupMultiplier * 100}%`
     : undefined
+  const horizontal = orientation === 'horizontal'
   return (
     <input
       type="range"
       role="slider"
-      className={styles.slider}
+      aria-label={ariaLabel}
+      className={horizontal ? styles.horizontal : styles.slider}
       style={{
-        height: stretch ? '100%' : `${height}px`,
+        ...(horizontal ? {} : { height: stretch ? '100%' : `${height}px` }),
         ['--fill-pct']: fillPct,
         ...(effectivePct ? { ['--effective-pct']: effectivePct } : {}),
         ...(fillColor ? { ['--fill-color']: fillColor } : {}),

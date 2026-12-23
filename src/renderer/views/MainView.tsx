@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { ScenesStrip } from '../components/ScenesStrip'
 import { FixtureFader } from '../components/FixtureFader'
-import { GroupStrip } from '../components/GroupStrip'
 import { GroupCard } from '../components/GroupCard'
 import { GroupEditor } from '../components/GroupEditor'
 import { Modal } from '../components/Modal'
@@ -10,12 +9,11 @@ import { MultiFixtureFader } from '../components/MultiFixtureFader'
 import { CreateFixtureModal } from '../components/CreateFixtureModal'
 import { AddMenuModal } from '../components/AddMenuModal'
 import { AddMultiChannelFixturesModal } from '../components/AddMultiChannelFixturesModal'
-import { ExcludedGroupsModal } from '../components/ExcludedGroupsModal'
 import { UndoToast } from '../components/UndoToast'
 import { LiveView } from './LiveView'
 import { useApi } from '../api/context'
 import { useDragReorder } from '../hooks/useDragReorder'
-import { captureSceneValues, readFixtureLevels, stripFixturesFromScenes } from '../utils/sceneValues'
+import { captureSceneValues, readFixtureLevels, stripFixturesFromScenes, groupStatesAfterScene, sceneChanges } from '../utils/sceneValues'
 import type { ChannelLevel } from '../utils/sceneValues'
 import type { Fixture, Scene, Group, GroupState, GroupChannelOverride, FixtureTemplate } from '../../shared/types'
 import styles from './MainView.module.css'
@@ -217,7 +215,7 @@ export function MainView({
 
   const [sceneSaveTrigger, setSceneSaveTrigger] = useState(0)
   const [sceneEditTrigger, setSceneEditTrigger] = useState(0)
-  const [excludedGroupNames, setExcludedGroupNames] = useState<string[] | null>(null)
+  const [sceneUpdateTrigger, setSceneUpdateTrigger] = useState(0)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -251,13 +249,7 @@ export function MainView({
       if (!scene) return
       setActiveSceneId(sceneId)
       applyScene(scene.values, fixtures)
-      setGroupStates(() => {
-        const next: Record<string, GroupState> = {}
-        for (const g of groups) {
-          next[g.id] = scene.groupStates?.[g.id] ?? { fader: 100 }
-        }
-        return next
-      })
+      setGroupStates((prev) => groupStatesAfterScene(groups, scene, prev))
     })
   }, [scenes, fixtures, groups, applyScene])
 
@@ -339,11 +331,6 @@ export function MainView({
     api.onMenuAllOff(() => allOffRef.current())
   }, [])
 
-  const handleGroupReorder = useCallback(async (reordered: Group[]) => {
-    await api.reorderGroups(reordered.map((g) => g.id))
-    onGroupsChange(reordered)
-  }, [api, onGroupsChange])
-
   const setGroupChannels = useCallback((groupId: string, value: number) => {
     const group = groups.find((g) => g.id === groupId)
     if (!group) return
@@ -412,13 +399,7 @@ export function MainView({
     if (!scene) return
     setActiveSceneId(id)
     applyScene(scene.values, fixtures)
-    setGroupStates(() => {
-      const next: Record<string, GroupState> = {}
-      for (const g of groups) {
-        next[g.id] = scene.groupStates?.[g.id] ?? { fader: 100 }
-      }
-      return next
-    })
+    setGroupStates((prev) => groupStatesAfterScene(groups, scene, prev))
     await api.loadScene(id)
   }, [scenes, fixtures, groups, api, applyScene])
 
@@ -453,18 +434,26 @@ export function MainView({
     if (!activeSceneId) return
     const scene = scenes.find((s) => s.id === activeSceneId)
     if (!scene) return
-    const excluded = groups.filter((g) => !scene.groupStates?.[g.id])
-    if (excluded.length > 0) {
-      setExcludedGroupNames(excluded.map((g) => g.name))
-      return
-    }
     await saveActiveSceneValues(scene)
-  }, [activeSceneId, scenes, groups, saveActiveSceneValues])
+  }, [activeSceneId, scenes, saveActiveSceneValues])
 
-  const saveSceneRef = useRef(handleSaveSceneValues)
-  saveSceneRef.current = handleSaveSceneValues
+  const activeSceneChanges = useMemo(() => {
+    const scene = scenes.find((s) => s.id === activeSceneId)
+    return scene ? sceneChanges(scene, fixtures, groups, getChannel, groupStates) : null
+  }, [scenes, activeSceneId, fixtures, groups, getChannel, groupStates])
+  const activeSceneName = scenes.find((s) => s.id === activeSceneId)?.name
+  const activeSceneModified = !!activeSceneChanges
+    && (activeSceneChanges.fixtures.length > 0 || activeSceneChanges.groups.length > 0)
+
+  // The menu's Update Scene… opens the same confirm as the Update button.
+  const activeSceneIdRef = useRef(activeSceneId)
+  activeSceneIdRef.current = activeSceneId
   useEffect(() => {
-    api.onMenuSaveScene(() => saveSceneRef.current())
+    api.onMenuSaveScene(() => {
+      if (!activeSceneIdRef.current) return
+      setSectionsCollapsed((prev) => ({ ...prev, scenes: false }))
+      setSceneUpdateTrigger((n) => n + 1)
+    })
   }, [])
 
   const handleSceneDelete = useCallback(async (id: string) => {
@@ -835,24 +824,34 @@ export function MainView({
             <div className={styles.sectionActions}>
               {activeSceneId && (
                 <>
-                  <button className={styles.sectionActionBtn} onClick={handleSaveSceneValues}>
+                  <button
+                    className={`${styles.sectionActionBtn}${activeSceneModified ? ` ${styles.sectionActionPrimary}` : ''}`}
+                    onClick={() => setSceneUpdateTrigger((n) => n + 1)}
+                    title={activeSceneModified ? 'Save the current lights into this scene' : 'The lights match this scene'}
+                  >
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/>
                       <path d="M17 21v-8H7v8"/>
                       <path d="M7 3v5h8"/>
                     </svg>
-                    Save Scene
+                    Update “{activeSceneName}”
                   </button>
-                  <button className={styles.sectionActionBtn} onClick={() => setSceneEditTrigger((n) => n + 1)}>
+                  <button
+                    className={styles.sectionActionBtn}
+                    onClick={() => setSceneEditTrigger((n) => n + 1)}
+                    title="Rename, change the fade or groups, or delete this scene"
+                  >
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
                       <path d="m15 5 4 4"/>
                     </svg>
-                    Edit Scene
+                    Scene settings
                   </button>
                 </>
               )}
-              <button className={styles.sectionActionBtn} onClick={() => setSceneSaveTrigger((n) => n + 1)}>+ New Scene</button>
+              <button className={styles.sectionActionBtn} onClick={() => setSceneSaveTrigger((n) => n + 1)}>
+                {activeSceneId ? 'Save as new scene…' : '+ New scene'}
+              </button>
             </div>
           )}
         </div>
@@ -870,36 +869,15 @@ export function MainView({
             onReorder={handleSceneReorder}
             saveTrigger={sceneSaveTrigger}
             editTrigger={sceneEditTrigger}
+            updateTrigger={sceneUpdateTrigger}
+            changes={activeSceneChanges}
+            onUpdateValues={handleSaveSceneValues}
           />
         )}
       </div>
 
       {tab === 'custom' && (
         <>
-          <div className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <button className={styles.sectionLabel} onClick={() => toggleSection('groups')}>
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: sectionsCollapsed.groups ? 'rotate(-90deg)' : 'none', transition: 'transform 0.15s' }}>
-                  <path d="M6 9l6 6 6-6"/>
-                </svg>
-                Groups
-              </button>
-            </div>
-            {!sectionsCollapsed.groups && (
-              <GroupStrip
-                groups={groups}
-                fixtures={fixtures}
-                groupStates={groupStates}
-                onStateChange={handleStateChange}
-                onGroupFull={(groupId) => setGroupChannels(groupId, 255)}
-                onGroupMute={(groupId) => setGroupChannels(groupId, 0)}
-                onSaveGroup={handleSaveGroup}
-                onDeleteGroup={handleUngroup}
-                onReorder={handleGroupReorder}
-                addTrigger={0}
-              />
-            )}
-          </div>
           <div className={styles.addFixtureRow}>
             <div className={styles.expandCollapseGroup}>
               <button
@@ -929,8 +907,9 @@ export function MainView({
                   setEditMode(false)
                   setSelection({ selected: new Set(), lastClickedId: null })
                 }}
+                title="Add channels, a fixture or a group"
               >
-                +
+                + Add
               </button>
               <button
                 className={`${styles.addFixtureBtn}${editMode ? ` ${styles.addFixtureBtnActive}` : ''}`}
@@ -1144,22 +1123,6 @@ export function MainView({
             onCancel={() => setEditingGroupId(null)}
           />
         </Modal>
-      )}
-
-      {excludedGroupNames && (
-        <ExcludedGroupsModal
-          groupNames={excludedGroupNames}
-          onSaveAnyway={async () => {
-            setExcludedGroupNames(null)
-            const scene = scenes.find((s) => s.id === activeSceneId)
-            if (scene) await saveActiveSceneValues(scene)
-          }}
-          onEditScene={() => {
-            setExcludedGroupNames(null)
-            setSceneEditTrigger((n) => n + 1)
-          }}
-          onCancel={() => setExcludedGroupNames(null)}
-        />
       )}
 
       <UndoToast message={undoEntry?.message ?? null} onUndo={handleUndo} onDismiss={dismissUndo} />

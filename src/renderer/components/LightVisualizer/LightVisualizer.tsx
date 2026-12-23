@@ -8,6 +8,8 @@ import { useLightDrag } from './useLightDrag'
 import { useMarqueeSelect } from './useMarqueeSelect'
 import { useGridEditor } from './useGridEditor'
 import { getPositions, colToPercent, rowToPercent } from './vizUtils'
+import { LightInspector } from '../LightInspector'
+import type { ChannelLevel } from '../../utils/sceneValues'
 import styles from './LightVisualizer.module.css'
 
 interface Props {
@@ -20,6 +22,9 @@ interface Props {
   onDock?: () => void
   defaultExpanded?: boolean
   onExpandedChange?: (expanded: boolean) => void
+  // Sets channel levels from the light settings panel. Without it, clicking
+  // a light does nothing.
+  onSetChannels?: (levels: ChannelLevel[]) => void
 }
 
 const DEFAULT_HEIGHT = 250
@@ -28,13 +33,18 @@ const MAX_BULB_SIZE = 120
 const DEFAULT_BULB_SIZE = 48
 const BULB_STEP = 8
 
-export function LightVisualizer({ fixtures, getChannel, overrideMap = {}, onFixtureVizChange, popped = false, onPopout, onDock, defaultExpanded = false, onExpandedChange }: Props) {
+export function LightVisualizer({ fixtures, getChannel, overrideMap = {}, onFixtureVizChange, popped = false, onPopout, onDock, defaultExpanded = false, onExpandedChange, onSetChannels }: Props) {
   const ownerWindow = useOwnerWindow()
   const { expanded, setExpanded, height, onResizeStart, MIN_HEIGHT } = useStageResize(DEFAULT_HEIGHT, ownerWindow, defaultExpanded)
   const [isEditing, setIsEditing] = useState(false)
   const [bulbSize, setBulbSize] = useState(DEFAULT_BULB_SIZE)
   const [showUnplaced, setShowUnplaced] = useState(false)
-  const [showLabels, setShowLabels] = useState(false)
+  const [showLabels, setShowLabels] = useState(true)
+  // Fixtures picked by clicking lights outside layout editing; the light
+  // settings panel edits them.
+  const [inspected, setInspected] = useState<Set<string>>(new Set())
+  // Colour balances the light settings panel remembers across openings.
+  const lightBalances = useRef<Record<string, Record<string, number>>>({})
   const [fitMode, setFitMode] = useState(true)
   const [zoom, setZoom] = useState(100)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -124,6 +134,36 @@ export function LightVisualizer({ fixtures, getChannel, overrideMap = {}, onFixt
     ownerWindow.addEventListener('keydown', onKey)
     return () => ownerWindow.removeEventListener('keydown', onKey)
   }, [isEditing, selectedStage, fixtures, onFixtureVizChange, ownerWindow, setSelectedStage])
+
+  useEffect(() => {
+    if (isEditing) setInspected(new Set())
+  }, [isEditing])
+
+  // Drop picked fixtures that are no longer on the stage.
+  useEffect(() => {
+    const placed = new Set(placedFixtures.map((f) => f.id))
+    setInspected((prev) => {
+      const kept = new Set([...prev].filter((id) => placed.has(id)))
+      return kept.size === prev.size ? prev : kept
+    })
+  }, [placedFixtures])
+
+  useEffect(() => {
+    if (inspected.size === 0) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setInspected(new Set()) }
+    ownerWindow.addEventListener('keydown', onKey)
+    return () => ownerWindow.removeEventListener('keydown', onKey)
+  }, [inspected, ownerWindow])
+
+  const inspectLight = useCallback((fixtureId: string, additive: boolean) => {
+    setInspected((prev) => {
+      if (!additive) return prev.size === 1 && prev.has(fixtureId) ? new Set() : new Set([fixtureId])
+      const next = new Set(prev)
+      if (next.has(fixtureId)) next.delete(fixtureId)
+      else next.add(fixtureId)
+      return next
+    })
+  }, [])
 
   useEffect(() => {
     const unplacedIds = new Set(unplacedFixtures.map((f) => f.id))
@@ -331,6 +371,15 @@ export function LightVisualizer({ fixtures, getChannel, overrideMap = {}, onFixt
       </div>
       {(expanded || popped) && (
         <div className={styles.stageAndSidebar}>
+          {onSetChannels && inspected.size > 0 && (
+            <LightInspector
+              fixtures={placedFixtures.filter((f) => inspected.has(f.id))}
+              balances={lightBalances.current}
+              getChannel={getChannel}
+              onSetChannels={onSetChannels}
+              onClose={() => setInspected(new Set())}
+            />
+          )}
         <div className={`${styles.stageOuter}${!fitMode ? ` ${styles.scrollMode}` : ''}`}>
           <div className={styles.stageMiddle}>
             {isEditing && (
@@ -351,6 +400,7 @@ export function LightVisualizer({ fixtures, getChannel, overrideMap = {}, onFixt
                 onMouseDown={(e) => {
                   const target = e.target as HTMLElement
                   if (!target.closest(`.${styles.light}`) && !target.closest(`.${styles.edgeBtn}`)) {
+                    if (!isEditing) setInspected(new Set())
                     startMarquee(e)
                   }
                 }}
@@ -407,13 +457,23 @@ export function LightVisualizer({ fixtures, getChannel, overrideMap = {}, onFixt
                     return positions.map((pos, pi) => {
                       const posKey = `${fixture.id}:${pi}`
                       const isSelected = selectedStage.has(posKey)
+                      const isInspected = !isEditing && inspected.has(fixture.id)
+                      const clickable = !isEditing && !!onSetChannels
                       return (
                       <div
                         key={`${fixture.id}-${pi}`}
-                        className={`${styles.light}${isEditing ? ` ${styles.draggable}` : ''}${isSelected ? ` ${styles.lightSelected}` : ''}`}
+                        className={`${styles.light}${isEditing ? ` ${styles.draggable}` : ''}${isSelected ? ` ${styles.lightSelected}` : ''}${isInspected ? ` ${styles.lightInspected}` : ''}${clickable ? ` ${styles.clickable}` : ''}`}
                         style={{ left: `${colToPercent(pos.col, gridCols)}%`, top: `${rowToPercent(pos.row, gridRows)}%` }}
+                        title={clickable ? `${fixture.name}: click to adjust, shift-click to add` : undefined}
+                        data-testid={`viz-light-${fixture.id}`}
                         onMouseDown={(e) => {
-                          if (!isEditing) return
+                          if (!isEditing) {
+                            if (!onSetChannels) return
+                            e.preventDefault()
+                            e.stopPropagation()
+                            inspectLight(fixture.id, e.shiftKey || e.metaKey || e.ctrlKey)
+                            return
+                          }
                           if (e.metaKey || e.ctrlKey) {
                             e.preventDefault()
                             e.stopPropagation()

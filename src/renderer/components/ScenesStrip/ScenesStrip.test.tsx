@@ -49,7 +49,7 @@ describe('ScenesStrip', () => {
   it('opens edit dialog with pre-filled values when editTrigger is set', () => {
     render(<ScenesStrip {...defaultProps} activeSceneId="worship-mode" editTrigger={1} />)
     expect(screen.getByDisplayValue('Worship Mode')).toBeInTheDocument()
-    expect(screen.getByDisplayValue('1000')).toBeInTheDocument()
+    expect(screen.getByLabelText('Fade in seconds')).toHaveValue(1)
   })
 
   it('saves immediately without a warning when the rename does not change the id', async () => {
@@ -153,10 +153,44 @@ const currentGroupStates = {
   g2: { fader: 100 },
 }
 
+describe('ScenesStrip fade and updates', () => {
+  it('saves the fade typed in seconds as milliseconds', async () => {
+    const onSave = vi.fn()
+    render(<ScenesStrip {...defaultProps} onSave={onSave} saveTrigger={1} />)
+    fireEvent.change(screen.getByPlaceholderText('Scene name'), { target: { value: 'Slow' } })
+    fireEvent.change(screen.getByLabelText('Fade in seconds'), { target: { value: '2.5' } })
+    await userEvent.click(screen.getByRole('button', { name: /^save$/i }))
+    expect(onSave).toHaveBeenCalledWith('Slow', 2500, {})
+  })
+
+  it('stays open when clicking elsewhere, so a typed name is not lost', async () => {
+    render(<div><p>outside</p><ScenesStrip {...defaultProps} saveTrigger={1} /></div>)
+    fireEvent.change(screen.getByPlaceholderText('Scene name'), { target: { value: 'Half typed' } })
+    await userEvent.click(screen.getByText('outside'))
+    expect(screen.getByDisplayValue('Half typed')).toBeInTheDocument()
+  })
+
+  it('marks the active scene when the lights have changed', () => {
+    render(<ScenesStrip {...defaultProps} activeSceneId="worship-mode" changes={{ fixtures: ['Par'], groups: [] }} />)
+    expect(screen.getByLabelText('changed')).toBeInTheDocument()
+  })
+
+  it('lists the changes and updates only after confirming', async () => {
+    const onUpdateValues = vi.fn()
+    render(<ScenesStrip {...defaultProps} activeSceneId="worship-mode" updateTrigger={1}
+      changes={{ fixtures: ['Par'], groups: ['Front'] }} onUpdateValues={onUpdateValues} />)
+    expect(screen.getByText('Par')).toBeInTheDocument()
+    expect(screen.getByText('Front (group fader)')).toBeInTheDocument()
+    expect(onUpdateValues).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: /update scene/i }))
+    expect(onUpdateValues).toHaveBeenCalled()
+  })
+})
+
 describe('ScenesStrip group buttons', () => {
   it('shows group buttons in save dialog', () => {
     render(<ScenesStrip {...defaultProps} groups={groups} currentGroupStates={currentGroupStates} saveTrigger={1} />)
-    expect(screen.getByText('Include Group Settings')).toBeInTheDocument()
+    expect(screen.getByText('Group faders this scene sets')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Stage Left/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Stage Right/i })).toBeInTheDocument()
   })
