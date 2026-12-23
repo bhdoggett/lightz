@@ -308,3 +308,15 @@
   background: var(--status-error);
   color: #fff;
 }
+
+.sectionActionPrimary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.sectionActionPrimary:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  color: #fff;
+}

@@ -74,27 +74,97 @@
   gap: 10px;
 }
 
-.dialogRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.dialog {
+  min-width: 320px;
 }
 
-.groupSection {
+.field {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.groupSectionLabel {
-  flex-basis: 100%;
+.fieldLabel {
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+.field input {
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.fadeInput {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.fadeInput input {
+  width: 70px;
+}
+
+.groupChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.dialogFooter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.footerSpacer {
+  flex: 1;
+}
+
+.changeList {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.changeTitle {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modifiedDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--status-warning);
+  vertical-align: middle;
+}
+
+.groupSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .groupBtn {
@@ -128,26 +198,6 @@
   line-height: 1;
 }
 
-.dialogRow input {
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  background: var(--bg-raised);
-  color: var(--text-primary);
-  font-size: 13px;
-}
-
-.dialogRow label {
-  color: var(--text-secondary);
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.dialogRow label input {
-  width: 70px;
-}
 
 .confirmBtn {
   padding: 4px 12px;

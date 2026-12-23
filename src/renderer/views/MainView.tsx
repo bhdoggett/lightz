@@ -10,7 +10,6 @@ import { MultiFixtureFader } from '../components/MultiFixtureFader'
 import { CreateFixtureModal } from '../components/CreateFixtureModal'
 import { AddMenuModal } from '../components/AddMenuModal'
 import { AddMultiChannelFixturesModal } from '../components/AddMultiChannelFixturesModal'
-import { ExcludedGroupsModal } from '../components/ExcludedGroupsModal'
 import { UndoToast } from '../components/UndoToast'
 import { LiveView } from './LiveView'
 import { useApi } from '../api/context'
@@ -217,7 +216,7 @@ export function MainView({
 
   const [sceneSaveTrigger, setSceneSaveTrigger] = useState(0)
   const [sceneEditTrigger, setSceneEditTrigger] = useState(0)
-  const [excludedGroupNames, setExcludedGroupNames] = useState<string[] | null>(null)
+  const [sceneUpdateTrigger, setSceneUpdateTrigger] = useState(0)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -441,13 +440,16 @@ export function MainView({
     if (!activeSceneId) return
     const scene = scenes.find((s) => s.id === activeSceneId)
     if (!scene) return
-    const excluded = groups.filter((g) => !scene.groupStates?.[g.id])
-    if (excluded.length > 0) {
-      setExcludedGroupNames(excluded.map((g) => g.name))
-      return
-    }
     await saveActiveSceneValues(scene)
-  }, [activeSceneId, scenes, groups, saveActiveSceneValues])
+  }, [activeSceneId, scenes, saveActiveSceneValues])
+
+  const activeSceneChanges = useMemo(() => {
+    const scene = scenes.find((s) => s.id === activeSceneId)
+    return scene ? sceneChanges(scene, fixtures, groups, getChannel, groupStates) : null
+  }, [scenes, activeSceneId, fixtures, groups, getChannel, groupStates])
+  const activeSceneName = scenes.find((s) => s.id === activeSceneId)?.name
+  const activeSceneModified = !!activeSceneChanges
+    && (activeSceneChanges.fixtures.length > 0 || activeSceneChanges.groups.length > 0)
 
   const saveSceneRef = useRef(handleSaveSceneValues)
   saveSceneRef.current = handleSaveSceneValues
@@ -823,24 +825,34 @@ export function MainView({
             <div className={styles.sectionActions}>
               {activeSceneId && (
                 <>
-                  <button className={styles.sectionActionBtn} onClick={handleSaveSceneValues}>
+                  <button
+                    className={`${styles.sectionActionBtn}${activeSceneModified ? ` ${styles.sectionActionPrimary}` : ''}`}
+                    onClick={() => setSceneUpdateTrigger((n) => n + 1)}
+                    title={activeSceneModified ? 'Save the current lights into this scene' : 'The lights match this scene'}
+                  >
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/>
                       <path d="M17 21v-8H7v8"/>
                       <path d="M7 3v5h8"/>
                     </svg>
-                    Save Scene
+                    Update “{activeSceneName}”
                   </button>
-                  <button className={styles.sectionActionBtn} onClick={() => setSceneEditTrigger((n) => n + 1)}>
+                  <button
+                    className={styles.sectionActionBtn}
+                    onClick={() => setSceneEditTrigger((n) => n + 1)}
+                    title="Rename, change the fade or groups, or delete this scene"
+                  >
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
                       <path d="m15 5 4 4"/>
                     </svg>
-                    Edit Scene
+                    Scene settings
                   </button>
                 </>
               )}
-              <button className={styles.sectionActionBtn} onClick={() => setSceneSaveTrigger((n) => n + 1)}>+ New Scene</button>
+              <button className={styles.sectionActionBtn} onClick={() => setSceneSaveTrigger((n) => n + 1)}>
+                {activeSceneId ? 'Save as new scene…' : '+ New scene'}
+              </button>
             </div>
           )}
         </div>
@@ -858,6 +870,9 @@ export function MainView({
             onReorder={handleSceneReorder}
             saveTrigger={sceneSaveTrigger}
             editTrigger={sceneEditTrigger}
+            updateTrigger={sceneUpdateTrigger}
+            changes={activeSceneChanges}
+            onUpdateValues={handleSaveSceneValues}
           />
         )}
       </div>
@@ -1132,22 +1147,6 @@ export function MainView({
             onCancel={() => setEditingGroupId(null)}
           />
         </Modal>
-      )}
-
-      {excludedGroupNames && (
-        <ExcludedGroupsModal
-          groupNames={excludedGroupNames}
-          onSaveAnyway={async () => {
-            setExcludedGroupNames(null)
-            const scene = scenes.find((s) => s.id === activeSceneId)
-            if (scene) await saveActiveSceneValues(scene)
-          }}
-          onEditScene={() => {
-            setExcludedGroupNames(null)
-            setSceneEditTrigger((n) => n + 1)
-          }}
-          onCancel={() => setExcludedGroupNames(null)}
-        />
       )}
 
       <UndoToast message={undoEntry?.message ?? null} onUndo={handleUndo} onDismiss={dismissUndo} />
