@@ -153,16 +153,21 @@
 
 .channel {
   font-size: 10px;
+  line-height: 1.2;
   font-family: var(--font-mono);
   color: var(--text-muted);
 }
 
 /* The fixture name matters more than its channel number, so it is larger
-   and wraps onto a second line before it is cut off. */
+   and wraps onto a second line before it is cut off. It always takes the
+   height of two lines, so a short name gives the same card height as a long
+   one and the footers of neighbouring cards line up. */
 .label {
   font-size: 10px;
   font-weight: 600;
   line-height: 1.2;
+  min-height: 2.4em;
+  flex-shrink: 0;
   color: var(--text-primary);
   width: 100%;
   overflow: hidden;
