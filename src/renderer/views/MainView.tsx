@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { ScenesStrip } from '../components/ScenesStrip'
 import { FixtureFader } from '../components/FixtureFader'
-import { GroupStrip } from '../components/GroupStrip'
 import { GroupCard } from '../components/GroupCard'
 import { GroupEditor } from '../components/GroupEditor'
 import { Modal } from '../components/Modal'
@@ -331,11 +330,6 @@ export function MainView({
   useEffect(() => {
     api.onMenuAllOff(() => allOffRef.current())
   }, [])
-
-  const handleGroupReorder = useCallback(async (reordered: Group[]) => {
-    await api.reorderGroups(reordered.map((g) => g.id))
-    onGroupsChange(reordered)
-  }, [api, onGroupsChange])
 
   const setGroupChannels = useCallback((groupId: string, value: number) => {
     const group = groups.find((g) => g.id === groupId)
@@ -879,30 +873,6 @@ export function MainView({
 
       {tab === 'custom' && (
         <>
-          <div className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <button className={styles.sectionLabel} onClick={() => toggleSection('groups')}>
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: sectionsCollapsed.groups ? 'rotate(-90deg)' : 'none', transition: 'transform 0.15s' }}>
-                  <path d="M6 9l6 6 6-6"/>
-                </svg>
-                Groups
-              </button>
-            </div>
-            {!sectionsCollapsed.groups && (
-              <GroupStrip
-                groups={groups}
-                fixtures={fixtures}
-                groupStates={groupStates}
-                onStateChange={handleStateChange}
-                onGroupFull={(groupId) => setGroupChannels(groupId, 255)}
-                onGroupMute={(groupId) => setGroupChannels(groupId, 0)}
-                onSaveGroup={handleSaveGroup}
-                onDeleteGroup={handleUngroup}
-                onReorder={handleGroupReorder}
-                addTrigger={0}
-              />
-            )}
-          </div>
           <div className={styles.addFixtureRow}>
             <div className={styles.expandCollapseGroup}>
               <button
@@ -932,8 +902,9 @@ export function MainView({
                   setEditMode(false)
                   setSelection({ selected: new Set(), lastClickedId: null })
                 }}
+                title="Add channels, a fixture or a group"
               >
-                +
+                + Add
               </button>
               <button
                 className={`${styles.addFixtureBtn}${editMode ? ` ${styles.addFixtureBtnActive}` : ''}`}

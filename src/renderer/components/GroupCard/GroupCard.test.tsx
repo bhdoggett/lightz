@@ -54,14 +54,14 @@ describe('GroupCard', () => {
   it('calls onFull when full button clicked', async () => {
     const onFull = vi.fn()
     render(<GroupCard {...defaultProps} onFull={onFull} />)
-    await userEvent.click(screen.getByRole('button', { name: /full/i }))
+    await userEvent.click(screen.getByRole('button', { name: /^full$/i }))
     expect(onFull).toHaveBeenCalled()
   })
 
   it('calls onMute when mute button clicked', async () => {
     const onMute = vi.fn()
     render(<GroupCard {...defaultProps} onMute={onMute} />)
-    await userEvent.click(screen.getByRole('button', { name: /mute/i }))
+    await userEvent.click(screen.getByRole('button', { name: /^off$/i }))
     expect(onMute).toHaveBeenCalled()
   })
 

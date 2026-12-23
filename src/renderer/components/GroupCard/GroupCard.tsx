@@ -173,18 +173,16 @@ export function GroupCard({
       <div className={styles.controls}>
         <button
           className={`${styles.overrideBtn} ${styles.fullBtn}${fullFlash ? ` ${styles.flash}` : ''}`}
-          aria-label="full"
-          title="Set all to full"
+          title="Set every light in the group to full"
           onClick={isEditing ? undefined : handleFull}
           onAnimationEnd={() => setFullFlash(false)}
-        >○</button>
+        >Full</button>
         <button
           className={`${styles.overrideBtn} ${styles.muteBtn}${muteFlash ? ` ${styles.flash}` : ''}`}
-          aria-label="mute"
-          title="Set all to off"
+          title="Turn every light in the group off"
           onClick={isEditing ? undefined : handleMute}
           onAnimationEnd={() => setMuteFlash(false)}
-        >✕</button>
+        >Off</button>
       </div>
       <div
         className={`${styles.nameArea}${onRename ? ` ${styles.renameable}` : ''}`}
