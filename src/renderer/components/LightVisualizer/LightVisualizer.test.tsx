@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { LightVisualizer } from './LightVisualizer'
 import type { Fixture } from '../../../shared/types'
@@ -54,5 +54,25 @@ describe('LightVisualizer', () => {
     // After click, panel should collapse — lights container hidden
     const lights = container.querySelector('[data-testid="viz-lights"]')
     expect(lights).toBeNull()
+  })
+})
+
+describe('LightVisualizer light settings', () => {
+  it('opens settings for a clicked light and adds lights with shift-click', () => {
+    const onSetChannels = vi.fn()
+    render(<LightVisualizer fixtures={fixtures} getChannel={() => 0} defaultExpanded onSetChannels={onSetChannels} />)
+    fireEvent.mouseDown(screen.getByTestId('viz-light-dim1'))
+    expect(screen.getByRole('dialog', { name: 'Light settings' })).toHaveTextContent('Front Wash')
+    fireEvent.mouseDown(screen.getByTestId('viz-light-rgb1'), { shiftKey: true })
+    expect(screen.getByRole('dialog', { name: 'Light settings' })).toHaveTextContent('2 lights')
+    fireEvent.change(screen.getByLabelText('Brightness'), { target: { value: '255' } })
+    expect(onSetChannels).toHaveBeenCalled()
+  })
+
+  it('closes settings on Escape', () => {
+    render(<LightVisualizer fixtures={fixtures} getChannel={() => 0} defaultExpanded onSetChannels={vi.fn()} />)
+    fireEvent.mouseDown(screen.getByTestId('viz-light-dim1'))
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Light settings' })).not.toBeInTheDocument()
   })
 })

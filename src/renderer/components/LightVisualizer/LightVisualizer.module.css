@@ -199,9 +199,19 @@
 }
 
 .stageAndSidebar {
+  position: relative;
   flex: 1;
   display: flex;
   min-height: 0;
+}
+
+.light.lightInspected .lightBulb {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.light.clickable {
+  cursor: pointer;
 }
 
 /* Stage layout with edge controls */

@@ -96,6 +96,14 @@ export function App({ dmxState: externalDmxState, isDemo = false }: AppProps) {
     return () => document.removeEventListener('mousedown', handleOutside)
   }, [aboutOpen])
 
+  // Channel changes made from the visualizer's light settings panel.
+  const handleSetChannels = useCallback((levels: { universe: 0 | 1; channel: number; value: number }[]) => {
+    for (const { universe, channel, value } of levels) {
+      setLocal(universe, channel, value)
+      api.setChannel({ universe, channel, value })
+    }
+  }, [api, setLocal])
+
   const handleFixtureVizChange = useCallback(async (fixtureId: string, vizPositions: import('../shared/types').VizPosition[]) => {
     setConfig((c) => {
       if (!c) return c
@@ -318,6 +326,7 @@ export function App({ dmxState: externalDmxState, isDemo = false }: AppProps) {
             getChannel={getChannel}
             overrideMap={overrideMap}
             onFixtureVizChange={handleFixtureVizChange}
+            onSetChannels={handleSetChannels}
             popped
             onDock={() => setVizPopped(false)}
           />
@@ -328,6 +337,7 @@ export function App({ dmxState: externalDmxState, isDemo = false }: AppProps) {
           getChannel={getChannel}
           overrideMap={overrideMap}
           onFixtureVizChange={handleFixtureVizChange}
+          onSetChannels={handleSetChannels}
           onPopout={() => setVizPopped(true)}
           defaultExpanded={vizExpanded}
           onExpandedChange={setVizExpanded}
