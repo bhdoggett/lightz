@@ -60,11 +60,6 @@
   white-space: nowrap;
 }
 
-.row input[type='range'] {
-  width: 100%;
-  accent-color: var(--accent);
-}
-
 .value {
   font-family: var(--font-mono);
   font-size: 11px;

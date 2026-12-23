@@ -1,6 +1,8 @@
 import type { Fixture } from '../../../shared/types'
 import type { ChannelLevel } from '../../utils/sceneValues'
 import { fixtureBrightness, setFixtureBrightness, hasColor, fixtureColor, setFixtureColor } from '../../utils/fixtureLevels'
+import { roleToFillColor } from '../../utils/colorSync'
+import { Slider } from '../Slider'
 import styles from './LightInspector.module.css'
 
 interface Props {
@@ -37,13 +39,12 @@ export function LightInspector({ fixtures, getChannel, onSetChannels, onClose }:
 
       <label className={styles.row}>
         <span className={styles.rowLabel}>Brightness</span>
-        <input
-          type="range"
-          min={0}
-          max={255}
+        <Slider
+          orientation="horizontal"
+          ariaLabel="Brightness"
           value={brightness}
-          aria-label="Brightness"
-          onChange={(e) => setBrightness(Number(e.target.value))}
+          fillColor={color && color !== '#000000' ? color : undefined}
+          onChange={setBrightness}
         />
         <span className={styles.value}>{percent(brightness)}</span>
       </label>
@@ -76,13 +77,12 @@ export function LightInspector({ fixtures, getChannel, onSetChannels, onClose }:
             return (
               <label key={ch.id} className={styles.row}>
                 <span className={styles.rowLabel}>{ch.label}</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={255}
+                <Slider
+                  orientation="horizontal"
+                  ariaLabel={ch.label}
                   value={v}
-                  aria-label={ch.label}
-                  onChange={(e) => onSetChannels([{ universe: ch.universe, channel: ch.channel, value: Number(e.target.value) }])}
+                  fillColor={roleToFillColor(ch.role)}
+                  onChange={(value) => onSetChannels([{ universe: ch.universe, channel: ch.channel, value }])}
                 />
                 <span className={styles.value}>{v}</span>
               </label>
