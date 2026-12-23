@@ -212,6 +212,7 @@
 
 .light.clickable {
   cursor: pointer;
+  pointer-events: auto;
 }
 
 /* Stage layout with edge controls */

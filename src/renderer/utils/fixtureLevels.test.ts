@@ -22,11 +22,19 @@ describe('fixture brightness', () => {
 
   it('moves the linked channels and keeps their balance', () => {
     const read = levels({ 10: 200, 11: 100, 12: 0, 13: 255 })
-    expect(fixtureBrightness(rgb, read)).toBe(100)
-    expect(setFixtureBrightness(rgb, read, 50)).toEqual([
+    expect(fixtureBrightness(rgb, read)).toBe(200)
+    expect(setFixtureBrightness(rgb, read, 100)).toEqual([
       { universe: 0, channel: 10, value: 100 },
       { universe: 0, channel: 11, value: 50 },
       { universe: 0, channel: 12, value: 0 },
+    ])
+  })
+
+  it('brings every brightness channel up together from off', () => {
+    expect(setFixtureBrightness(rgb, levels({}), 180)).toEqual([
+      { universe: 0, channel: 10, value: 180 },
+      { universe: 0, channel: 11, value: 180 },
+      { universe: 0, channel: 12, value: 180 },
     ])
   })
 

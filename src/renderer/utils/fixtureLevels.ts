@@ -1,5 +1,4 @@
 import type { Fixture, FixtureChannel } from '../../shared/types'
-import { applyMasterGang, computeMasterValue } from './gangFader'
 import { channelValuesToDisplayHex, isColorRole, pickerHexToChannelValues } from './colorSync'
 import type { ChannelLevel } from './sceneValues'
 
@@ -25,23 +24,26 @@ function brightnessChannels(fixture: Fixture): FixtureChannel[] {
   return dimmer.length > 0 ? dimmer : channels
 }
 
-// A fixture's brightness, 0–255.
+// A fixture's brightness, 0–255: its highest brightness channel, the same
+// level its master fader on the board shows.
 export function fixtureBrightness(fixture: Fixture, read: ReadChannel): number {
   if (!fixture.channels) return read(fixture.universe, fixture.channel)
-  const channels = brightnessChannels(fixture)
-  const values = channelValues(fixture, read)
-  return computeMasterValue(channels.map((c) => ({ ...c, linked: true })), values)
+  return Math.max(0, ...brightnessChannels(fixture).map((c) => read(c.universe, c.channel)))
 }
 
 // The channel levels that set a fixture's brightness to `level` (0–255). A
 // multi-channel fixture keeps the balance between its channels, so its colour
-// stays the same, as with its master fader on the board.
+// stays the same, as with its master fader on the board. From all-off, every
+// brightness channel goes to `level`.
 export function setFixtureBrightness(fixture: Fixture, read: ReadChannel, level: number): ChannelLevel[] {
   if (!fixture.channels) return [{ universe: fixture.universe, channel: fixture.channel, value: level }]
-  const channels = brightnessChannels(fixture).map((c) => ({ ...c, linked: true }))
+  const channels = brightnessChannels(fixture)
   const values = channelValues(fixture, read)
-  const next = applyMasterGang(channels, values, level)
-  const moved = Object.fromEntries(channels.map((c) => [c.id, next[c.id]]))
+  const max = Math.max(0, ...channels.map((c) => values[c.id] ?? 0))
+  const moved = Object.fromEntries(channels.map((c) => [
+    c.id,
+    max === 0 ? level : Math.min(255, Math.max(0, Math.round(level * (values[c.id] ?? 0) / max))),
+  ]))
   return toLevels(fixture.channels, moved)
 }
 

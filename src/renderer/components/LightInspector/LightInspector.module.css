@@ -3,7 +3,7 @@
   top: var(--space-2);
   right: var(--space-2);
   z-index: 30;
-  width: 260px;
+  width: 290px;
   max-height: calc(100% - var(--space-4));
   overflow-y: auto;
   display: flex;
@@ -47,7 +47,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 72px 1fr 40px;
+  grid-template-columns: 72px 1fr 56px;
   align-items: center;
   gap: var(--space-2);
 }
@@ -86,7 +86,7 @@
   display: flex;
   gap: var(--space-1);
   padding-left: calc(72px + var(--space-2));
-  padding-right: calc(40px + var(--space-2));
+  padding-right: calc(56px + var(--space-2));
 }
 
 .quickBtn {
