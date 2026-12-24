@@ -35,15 +35,15 @@ describe('LightInspector', () => {
     ])
   })
 
-  it('shows colour and each channel for one colour light', () => {
+  it('shows color and each channel for one color light', () => {
     const onSetChannels = vi.fn()
     render(<LightInspector fixtures={[par]} getChannel={read({ 10: 255 })} onSetChannels={onSetChannels} onClose={vi.fn()} />)
-    expect(screen.getByLabelText('Colour')).toHaveValue('#ff0000')
+    expect(screen.getByLabelText('Color')).toHaveValue('#ff0000')
     fireEvent.change(screen.getByLabelText('Green'), { target: { value: '90' } })
     expect(onSetChannels).toHaveBeenCalledWith([{ universe: 0, channel: 11, value: 90 }])
   })
 
-  it('keeps a colour light’s colour through Off and back to Full', async () => {
+  it('keeps a color light’s color through Off and back to Full', async () => {
     const levels: Record<number, number> = { 10: 200, 11: 100, 12: 0 }
     const balances = {}
     const getChannel = (_u: 0 | 1, ch: number) => levels[ch] ?? 0
@@ -61,8 +61,8 @@ describe('LightInspector', () => {
     expect(levels).toEqual({ 10: 255, 11: 128, 12: 0 })
   })
 
-  it('hides colour when a selected light has none', () => {
+  it('hides color when a selected light has none', () => {
     render(<LightInspector fixtures={[par, front]} getChannel={read({})} onSetChannels={vi.fn()} onClose={vi.fn()} />)
-    expect(screen.queryByLabelText('Colour')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Color')).not.toBeInTheDocument()
   })
 })

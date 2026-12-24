@@ -44,13 +44,13 @@ describe('fixture brightness', () => {
   })
 })
 
-describe('fixture colour', () => {
-  it('knows which fixtures have colour', () => {
+describe('fixture color', () => {
+  it('knows which fixtures have color', () => {
     expect(hasColor(rgb)).toBe(true)
     expect(hasColor(dimmer)).toBe(false)
   })
 
-  it('reads and sets colour on the colour channels only', () => {
+  it('reads and sets color on the color channels only', () => {
     expect(fixtureColor(rgb, levels({ 10: 255 }))).toBe('#ff0000')
     expect(setFixtureColor(rgb, '#00ff80')).toEqual([
       { universe: 0, channel: 10, value: 0 },

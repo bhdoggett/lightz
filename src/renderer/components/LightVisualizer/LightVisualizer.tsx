@@ -43,7 +43,7 @@ export function LightVisualizer({ fixtures, getChannel, overrideMap = {}, onFixt
   // Fixtures picked by clicking lights outside layout editing; the light
   // settings panel edits them.
   const [inspected, setInspected] = useState<Set<string>>(new Set())
-  // Colour balances the light settings panel remembers across openings.
+  // Color balances the light settings panel remembers across openings.
   const lightBalances = useRef<Record<string, Record<string, number>>>({})
   const [fitMode, setFitMode] = useState(true)
   const [zoom, setZoom] = useState(100)

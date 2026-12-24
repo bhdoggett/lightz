@@ -10,15 +10,15 @@ interface Props {
   getChannel: (universe: 0 | 1, channel: number) => number
   onSetChannels: (levels: ChannelLevel[]) => void
   onClose: () => void
-  // Each fixture's colour balance from before it was turned off, kept by the
-  // caller so that it outlives this panel. Off then back up keeps the colour.
+  // Each fixture's color balance from before it was turned off, kept by the
+  // caller so that it outlives this panel. Off then back up keeps the color.
   balances?: Record<string, Record<string, number>>
 }
 
 const percent = (v: number) => `${Math.round((v / 255) * 100)}%`
 
 // Edits the lights selected in the visualizer: brightness for all of them,
-// colour when they all have colour channels, and each channel when only one
+// color when they all have color channels, and each channel when only one
 // multi-channel light is selected.
 export function LightInspector({ fixtures, getChannel, onSetChannels, onClose, balances = {} }: Props) {
   if (fixtures.length === 0) return null
@@ -64,12 +64,12 @@ export function LightInspector({ fixtures, getChannel, onSetChannels, onClose, b
 
       {color && (
         <label className={styles.row}>
-          <span className={styles.rowLabel}>Colour</span>
+          <span className={styles.rowLabel}>Color</span>
           <input
             type="color"
             className={styles.colorInput}
             value={color}
-            aria-label="Colour"
+            aria-label="Color"
             onChange={(e) => setColor(e.target.value)}
           />
           <span className={styles.value}>{color}</span>
