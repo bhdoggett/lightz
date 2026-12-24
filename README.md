@@ -14,8 +14,8 @@ Download the right file for your Mac:
 
 | Download                                                                                                      | For                         |
 | ------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| [Lightz-0.3.3-arm64.dmg](https://github.com/bhdoggett/lightz/releases/download/v0.3.3/Lightz-0.3.3-arm64.dmg) | Apple Silicon (M1 and later) |
-| [Lightz-0.3.3.dmg](https://github.com/bhdoggett/lightz/releases/download/v0.3.3/Lightz-0.3.3.dmg)             | Intel Mac                   |
+| [Lightz-0.3.4-arm64.dmg](https://github.com/bhdoggett/lightz/releases/download/v0.3.4/Lightz-0.3.4-arm64.dmg) | Apple Silicon (M1 and later) |
+| [Lightz-0.3.4.dmg](https://github.com/bhdoggett/lightz/releases/download/v0.3.4/Lightz-0.3.4.dmg)             | Intel Mac                   |
 
 Double-click the `.dmg`, drag Lightz to Applications, then open it. The app is signed and notarized by Apple, so it opens without Gatekeeper warnings.
 
