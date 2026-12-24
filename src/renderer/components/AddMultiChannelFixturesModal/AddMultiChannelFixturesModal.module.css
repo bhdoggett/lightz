@@ -10,7 +10,7 @@
   border: 1px solid var(--border-default);
   background: var(--bg-raised);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--font-size-lg);
   width: 100%;
   box-sizing: border-box;
 }
@@ -20,8 +20,8 @@
 .label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
+  gap: var(--space-1);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   font-weight: 600;
 }
@@ -33,31 +33,31 @@
 }
 
 .uBtn {
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--font-size-md);
   font-weight: 600;
 }
 
 .uBtn.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--white);
   border-color: var(--accent);
 }
 
 .claimed {
   background: color-mix(in srgb, var(--draft-color, var(--accent)) 35%, var(--bg-surface));
   border-color: var(--draft-color, var(--accent));
-  color: #fff;
+  color: var(--white);
   cursor: default;
 }
 
 .start {
-  box-shadow: 0 0 0 2px #fff inset;
+  box-shadow: 0 0 0 2px var(--white) inset;
   font-weight: 700;
   cursor: pointer;
 }
@@ -98,7 +98,7 @@
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   cursor: pointer;
   flex-shrink: 0;
   white-space: nowrap;
@@ -113,13 +113,13 @@
 }
 
 .presetBtn {
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--font-size-md);
   font-weight: 600;
 }
 
@@ -144,12 +144,12 @@
 }
 
 .templateBtn {
-  padding: 3px 8px;
+  padding: 3px var(--space-2);
   background: transparent;
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--font-size-md);
 }
 
 .templateDeleteBtn {
@@ -159,13 +159,13 @@
   border-left: 1px solid var(--border-default);
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--font-size-md);
 }
 
 .channelList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .channelRow {
@@ -176,7 +176,7 @@
 
 .channelNum {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   color: var(--text-muted);
   width: 32px;
   text-align: right;
@@ -184,23 +184,23 @@
 }
 
 .roleSelect {
-  padding: 4px 6px;
+  padding: var(--space-1) 6px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-default);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   width: 100px;
 }
 
 .labelInput {
   flex: 1;
-  padding: 4px 8px;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-default);
   background: var(--bg-raised);
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: var(--font-size-md);
 }
 
 .linkToggle {
@@ -221,8 +221,8 @@
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 14px;
-  padding: 2px 4px;
+  font-size: var(--font-size-lg);
+  padding: 2px var(--space-1);
 }
 
 .deleteRowBtn:hover { color: var(--status-error); }
@@ -234,8 +234,8 @@
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 12px;
-  padding: 4px 10px;
+  font-size: var(--font-size-md);
+  padding: var(--space-1) 10px;
 }
 
 .addRowBtn:hover { border-color: var(--accent); color: var(--accent); }
@@ -251,7 +251,7 @@
   border: none;
   background: var(--bg-overlay);
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
@@ -266,23 +266,23 @@
 }
 
 .cancelBtn {
-  padding: 7px 16px;
+  padding: 7px var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   cursor: pointer;
 }
 
 .addBtn {
-  padding: 7px 16px;
+  padding: 7px var(--space-4);
   border-radius: var(--radius-md);
   border: none;
   background: var(--accent);
-  color: #fff;
-  font-size: 13px;
+  color: var(--white);
+  font-size: var(--font-size-base);
   font-weight: 600;
   cursor: pointer;
 }

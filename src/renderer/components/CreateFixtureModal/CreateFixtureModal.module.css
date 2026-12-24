@@ -7,8 +7,8 @@
 .label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
+  gap: var(--space-1);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   font-weight: 600;
 }
@@ -19,7 +19,7 @@
   border: 1px solid var(--border-default);
   background: var(--bg-raised);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--font-size-lg);
   width: 100%;
   box-sizing: border-box;
 }
@@ -33,19 +33,19 @@
 }
 
 .uBtn {
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--font-size-md);
   font-weight: 600;
 }
 
 .uBtn.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--white);
   border-color: var(--accent);
 }
 
@@ -56,13 +56,13 @@
 }
 
 .presetBtn {
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--font-size-md);
   font-weight: 600;
 }
 
@@ -87,12 +87,12 @@
 }
 
 .templateBtn {
-  padding: 3px 8px;
+  padding: 3px var(--space-2);
   background: transparent;
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--font-size-md);
 }
 
 .templateDeleteBtn {
@@ -102,13 +102,13 @@
   border-left: 1px solid var(--border-default);
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--font-size-md);
 }
 
 .channelList {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   max-height: 280px;
   overflow-y: auto;
 }
@@ -121,7 +121,7 @@
 
 .channelNum {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   color: var(--text-muted);
   width: 32px;
   text-align: right;
@@ -129,23 +129,23 @@
 }
 
 .roleSelect {
-  padding: 4px 6px;
+  padding: var(--space-1) 6px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-default);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   width: 100px;
 }
 
 .labelInput {
   flex: 1;
-  padding: 4px 8px;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-default);
   background: var(--bg-raised);
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: var(--font-size-md);
 }
 
 .linkToggle {
@@ -166,8 +166,8 @@
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 14px;
-  padding: 2px 4px;
+  font-size: var(--font-size-lg);
+  padding: 2px var(--space-1);
 }
 
 .deleteRowBtn:hover { color: var(--status-error); }
@@ -179,8 +179,8 @@
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 12px;
-  padding: 4px 10px;
+  font-size: var(--font-size-md);
+  padding: var(--space-1) 10px;
 }
 
 .addRowBtn:hover { border-color: var(--accent); color: var(--accent); }
@@ -196,7 +196,7 @@
   border: none;
   background: var(--bg-overlay);
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
@@ -205,7 +205,7 @@
 .saveTemplateBtn:disabled { opacity: 0.4; cursor: default; }
 
 .warning {
-  font-size: 12px;
+  font-size: var(--font-size-md);
   color: var(--status-warning);
 }
 
@@ -218,23 +218,23 @@
 }
 
 .cancelBtn {
-  padding: 7px 16px;
+  padding: 7px var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   cursor: pointer;
 }
 
 .addBtn {
-  padding: 7px 16px;
+  padding: 7px var(--space-4);
   border-radius: var(--radius-md);
   border: none;
   background: var(--accent);
-  color: #fff;
-  font-size: 13px;
+  color: var(--white);
+  font-size: var(--font-size-base);
   font-weight: 600;
   cursor: pointer;
 }

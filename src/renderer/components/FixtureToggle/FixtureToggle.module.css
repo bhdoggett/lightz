@@ -23,7 +23,7 @@
 
 .name {
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   text-align: center;
   max-width: 70px;
   word-break: break-word;

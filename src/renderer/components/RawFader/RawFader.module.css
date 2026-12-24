@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   width: var(--fader-width);
   flex-shrink: 0;
   transition: opacity 0.2s;
@@ -11,7 +11,7 @@
 }
 
 .value {
-  font-size: 11px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   font-family: var(--font-mono);
   color: var(--text-muted);
@@ -72,7 +72,7 @@
 
 .valueInput {
   width: 32px;
-  font-size: 11px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   font-family: var(--font-mono);
   background: var(--bg-raised);
@@ -152,7 +152,7 @@
 }
 
 .channel {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   line-height: 1.2;
   font-family: var(--font-mono);
   color: var(--text-muted);
@@ -163,7 +163,7 @@
    height of two lines, so a short name gives the same card height as a long
    one and the footers of neighbouring cards line up. */
 .label {
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: 1.2;
   min-height: 2.4em;
@@ -181,14 +181,14 @@
 
 .renameInput {
   width: 100%;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-family: var(--font-mono);
   background: var(--bg-raised);
   border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   text-align: center;
-  padding: 2px 4px;
+  padding: 2px var(--space-1);
   outline: none;
 }
 

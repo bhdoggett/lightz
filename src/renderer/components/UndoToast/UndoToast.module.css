@@ -12,9 +12,9 @@
   background: var(--bg-overlay);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.45);
+  box-shadow: var(--shadow-popover);
   color: var(--text-primary);
-  font-size: 0.8125rem;
+  font-size: var(--font-size-base);
 }
 
 .message {
@@ -31,14 +31,14 @@
   background: transparent;
   color: var(--accent);
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: var(--font-size-base);
   font-weight: 700;
   cursor: pointer;
 }
 
 .undoBtn:hover {
   background: var(--accent);
-  color: #fff;
+  color: var(--white);
 }
 
 .dismissBtn {
