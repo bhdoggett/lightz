@@ -31,7 +31,7 @@ export function fixtureBrightness(fixture: Fixture, read: ReadChannel): number {
   return Math.max(0, ...brightnessChannels(fixture).map((c) => read(c.universe, c.channel)))
 }
 
-// A fixture's colour balance: each brightness channel as a share (0–1) of the
+// A fixture's color balance: each brightness channel as a share (0–1) of the
 // highest one. Null when the fixture is off, since off has no balance.
 export function brightnessRatios(fixture: Fixture, read: ReadChannel): Record<string, number> | null {
   if (!fixture.channels) return null
@@ -43,7 +43,7 @@ export function brightnessRatios(fixture: Fixture, read: ReadChannel): Record<st
 }
 
 // The channel levels that set a fixture's brightness to `level` (0–255). A
-// multi-channel fixture keeps the balance between its channels, so its colour
+// multi-channel fixture keeps the balance between its channels, so its color
 // stays the same, as with its master fader on the board. A fixture that is
 // off has no balance of its own, so it uses `remembered` (the balance it had
 // before it went off) or, without one, brings every channel up evenly.
@@ -67,7 +67,7 @@ export function hasColor(fixture: Fixture): boolean {
   return !!fixture.channels?.some((c) => isColorRole(c.role) && c.role !== 'white' && c.role !== 'uv')
 }
 
-// The colour a fixture shows, as #rrggbb.
+// The color a fixture shows, as #rrggbb.
 export function fixtureColor(fixture: Fixture, read: ReadChannel): string {
   return channelValuesToDisplayHex(fixture.channels ?? [], channelValues(fixture, read))
 }
