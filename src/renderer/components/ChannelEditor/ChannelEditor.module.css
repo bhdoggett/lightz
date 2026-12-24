@@ -1,5 +1,5 @@
 .placeholder {
-  padding: 24px;
+  padding: var(--space-6);
   color: var(--text-muted);
 }
 
@@ -13,19 +13,19 @@
 
 .title {
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--font-size-xl);
   font-weight: 600;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .fieldLabel {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-md);
 }
 
 .input {
@@ -34,7 +34,7 @@
   border: 1px solid var(--border-default);
   background: var(--bg-raised);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--font-size-lg);
   width: 100%;
 }
 
@@ -44,8 +44,8 @@
 
 .segmentGroup {
   display: flex;
-  gap: 8px;
-  margin-top: 4px;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 .segmentBtn {
@@ -64,14 +64,14 @@
 }
 
 .saveBtn {
-  padding: 8px 14px;
+  padding: var(--space-2) 14px;
   border-radius: var(--radius-md);
   border: none;
   cursor: pointer;
   background: var(--accent);
-  color: #fff;
+  color: var(--white);
   font-weight: 700;
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 
 .saveBtn:hover {
@@ -85,7 +85,7 @@
   background: transparent;
   color: var(--status-error);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--font-size-base);
 }
 
 .deleteBtn:hover {

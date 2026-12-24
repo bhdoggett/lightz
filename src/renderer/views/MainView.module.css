@@ -10,15 +10,15 @@
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
   flex-shrink: 0;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
 }
 
 .tab {
-  padding: 10px 16px;
+  padding: 10px var(--space-4);
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-weight: 500;
   cursor: pointer;
   border-bottom: 2px solid transparent;
@@ -38,12 +38,12 @@
 
 .allOffBtn {
   margin-left: auto;
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--status-error);
   background: transparent;
   color: var(--status-error);
-  font-size: 11px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
@@ -51,7 +51,7 @@
 
 .allOffBtn:hover {
   background: var(--status-error);
-  color: #fff;
+  color: var(--white);
 }
 
 .section {
@@ -77,20 +77,20 @@
 .sectionActions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   padding-right: var(--space-2);
 }
 
 .sectionActionBtn {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 12px;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -105,7 +105,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -172,22 +172,22 @@
 }
 
 .addFixtureBtn {
-  padding: 5px 16px;
+  padding: 5px var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: #fff;
-  font-size: 12px;
+  color: var(--white);
+  font-size: var(--font-size-md);
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-button);
   transition: background 0.15s, box-shadow 0.15s;
 }
 
 .addFixtureBtn:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-button-hover);
 }
 
 .addFixtureBtn:disabled {
@@ -198,7 +198,7 @@
 .addFixtureBtnActive,
 .addFixtureBtnActive:hover {
   background: var(--accent-hover);
-  border-color: #fff;
+  border-color: var(--white);
   box-shadow: 0 0 0 3px var(--accent-glow), 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
@@ -272,7 +272,7 @@
   justify-content: center;
   padding-bottom: 20%;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--font-size-xl);
   font-weight: 500;
   text-align: center;
 }
@@ -295,28 +295,28 @@
 }
 
 .removeBtn {
-  padding: 5px 16px;
+  padding: 5px var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--status-error);
   background: transparent;
   color: var(--status-error);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   cursor: pointer;
 }
 
 .removeBtn:hover {
   background: var(--status-error);
-  color: #fff;
+  color: var(--white);
 }
 
 .sectionActionPrimary {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--white);
 }
 
 .sectionActionPrimary:hover {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
-  color: #fff;
+  color: var(--white);
 }

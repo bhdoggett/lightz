@@ -48,7 +48,7 @@
 }
 
 .toolbarLabel {
-  font-size: 0.6875rem;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -82,7 +82,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.875rem;
+  font-size: var(--font-size-lg);
   font-weight: 600;
   line-height: 1;
   padding: 0;
@@ -108,7 +108,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  font-size: 0.625rem;
+  font-size: var(--font-size-xs);
 }
 
 .unplacedBtn:hover {
@@ -183,18 +183,18 @@
 
 .zoomRange::-webkit-slider-runnable-track {
   height: 4px;
-  border-radius: 2px;
-  background: var(--border-default, #2a2a3a);
+  border-radius: var(--fader-track-radius);
+  background: var(--border-default);
 }
 
 .zoomRange::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 8px;
   height: 20px;
-  background: #ffffff;
-  border-radius: 3px;
+  background: var(--white);
+  border-radius: var(--fader-thumb-radius);
   cursor: pointer;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  box-shadow: var(--fader-thumb-glow);
   margin-top: -8px;
 }
 
@@ -232,7 +232,7 @@
 }
 
 .scrollMode .stage {
-  border: 1px solid var(--border-default, #444);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
 }
 
@@ -303,7 +303,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.875rem;
+  font-size: var(--font-size-lg);
   font-weight: 600;
   line-height: 1;
   padding: 0;
@@ -384,7 +384,7 @@
 .marquee {
   position: absolute;
   border: 1px dashed var(--accent);
-  background: rgba(99, 102, 241, 0.08);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
   pointer-events: none;
   z-index: 30;
 }
@@ -438,7 +438,7 @@
 }
 
 .lightLabel {
-  font-size: 0.625rem;
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
   text-align: center;
   white-space: nowrap;
@@ -449,7 +449,7 @@
 }
 
 .lightValue {
-  font-size: 0.5625rem;
+  font-size: var(--font-size-2xs);
   font-family: var(--font-mono);
   color: var(--text-muted);
   text-shadow: 0 1px 1px var(--bg-base);
@@ -482,7 +482,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8125rem;
+  font-size: var(--font-size-base);
   font-weight: 600;
   line-height: 1;
   padding: 0;
@@ -515,7 +515,7 @@
 }
 
 .sidebarTitle {
-  font-size: 0.625rem;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -529,7 +529,7 @@
   cursor: pointer;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  font-size: 0.625rem;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -559,13 +559,13 @@
 }
 
 .sidebarItemSelected {
-  background: var(--accent-muted, rgba(99, 102, 241, 0.15));
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
   border-left: 2px solid var(--accent);
   padding-left: calc(var(--space-3) - 2px);
 }
 
 .sidebarItemSelected:hover {
-  background: var(--accent-muted, rgba(99, 102, 241, 0.22));
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .sidebarItem:active {
@@ -574,13 +574,13 @@
 
 .sidebarChannel {
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: var(--font-size-xs);
   color: var(--text-muted);
   min-width: 1.5rem;
 }
 
 .sidebarName {
-  font-size: 0.75rem;
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;

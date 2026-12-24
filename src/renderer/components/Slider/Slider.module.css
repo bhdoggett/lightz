@@ -10,11 +10,11 @@
 
 .slider::-webkit-slider-runnable-track {
   width: 4px;
-  border-radius: 2px;
+  border-radius: var(--fader-track-radius);
   background: linear-gradient(
     to bottom,
     var(--bg-overlay) calc(100% - var(--fill-pct, 0%)),
-    var(--fill-color, var(--fader-fill-default, #555577)) calc(100% - var(--fill-pct, 0%))
+    var(--fill-color, var(--fader-fill-default)) calc(100% - var(--fill-pct, 0%))
   );
 }
 
@@ -22,9 +22,9 @@
   background: linear-gradient(
     to bottom,
     var(--bg-overlay) calc(100% - var(--fill-pct, 0%)),
-    color-mix(in srgb, var(--fill-color, var(--fader-fill-default, #555577)) 30%, var(--bg-overlay)) calc(100% - var(--fill-pct, 0%)),
-    color-mix(in srgb, var(--fill-color, var(--fader-fill-default, #555577)) 30%, var(--bg-overlay)) calc(100% - var(--effective-pct, 0%)),
-    var(--fill-color, var(--fader-fill-default, #555577)) calc(100% - var(--effective-pct, 0%))
+    color-mix(in srgb, var(--fill-color, var(--fader-fill-default)) 30%, var(--bg-overlay)) calc(100% - var(--fill-pct, 0%)),
+    color-mix(in srgb, var(--fill-color, var(--fader-fill-default)) 30%, var(--bg-overlay)) calc(100% - var(--effective-pct, 0%)),
+    var(--fill-color, var(--fader-fill-default)) calc(100% - var(--effective-pct, 0%))
   );
 }
 
@@ -32,10 +32,10 @@
   -webkit-appearance: none;
   width: 20px;
   height: 8px;
-  background: #ffffff;
-  border-radius: 3px;
+  background: var(--white);
+  border-radius: var(--fader-thumb-radius);
   cursor: pointer;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  box-shadow: var(--fader-thumb-glow);
   margin-left: -8px;
 }
 
@@ -69,15 +69,15 @@
 }
 
 .horizontal:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px var(--accent), 0 0 6px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 2px var(--accent), var(--fader-thumb-glow);
 }
 
 .horizontal::-webkit-slider-runnable-track {
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--fader-track-radius);
   background: linear-gradient(
     to right,
-    var(--fill-color, var(--fader-fill-default, #555577)) var(--fill-pct, 0%),
+    var(--fill-color, var(--fader-fill-default)) var(--fill-pct, 0%),
     var(--bg-overlay) var(--fill-pct, 0%)
   );
 }
@@ -86,10 +86,10 @@
   -webkit-appearance: none;
   width: 8px;
   height: 20px;
-  background: #ffffff;
-  border-radius: 3px;
+  background: var(--white);
+  border-radius: var(--fader-thumb-radius);
   cursor: pointer;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  box-shadow: var(--fader-thumb-glow);
   margin-top: -8px;
 }
 

@@ -27,7 +27,7 @@
 }
 
 .error {
-  font-size: 12px;
+  font-size: var(--font-size-md);
   color: var(--status-error);
   text-align: center;
   margin: 0;
@@ -44,18 +44,18 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: #fff;
-  font-size: 14px;
+  color: var(--white);
+  font-size: var(--font-size-lg);
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-button);
   transition: background 0.15s, box-shadow 0.15s;
 }
 
 .newBtn:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-button-hover);
 }
 
 .newBtn:disabled {
@@ -64,12 +64,12 @@
 }
 
 .importBtn {
-  padding: 9px 12px;
+  padding: 9px var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -98,7 +98,7 @@
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--font-size-lg);
   font-weight: 500;
   cursor: pointer;
   text-align: left;
@@ -118,7 +118,7 @@
 }
 
 .empty {
-  font-size: 13px;
+  font-size: var(--font-size-base);
   color: var(--text-muted);
   text-align: center;
   padding: var(--space-3) 0;

@@ -17,6 +17,10 @@
   --text-muted: #9ca3af;
   --text-faint: #787f8d;
 
+  /* Plain white and black, e.g. text on the accent color */
+  --white: #fff;
+  --black: #000;
+
   /* Accent */
   --accent: #6366f1;
   --accent-glow: #6366f180;
@@ -43,14 +47,31 @@
   --radius-xl: 0.75rem;   /* 12px */
   --radius-pill: 999px;   /* px intentional — just needs to be "large" */
 
+  /* Shadows */
+  --shadow-button: 0 2px 6px rgba(0, 0, 0, 0.5);
+  --shadow-button-hover: 0 3px 10px rgba(0, 0, 0, 0.6);
+  --shadow-popover: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+
   /* Component sizes */
   --fader-width: 3.5rem;  /* 56px */
   --fader-gap: 0.5rem;    /* 8px — consistent gap in both Scenes and Live grids */
+  --fader-fill-default: #555577;      /* a fader's fill when it has no color of its own */
+  --fader-thumb-glow: 0 0 6px rgba(255, 255, 255, 0.5);
+  --fader-track-radius: 0.125rem;     /* 2px */
+  --fader-thumb-radius: 0.1875rem;    /* 3px */
   --drag-indicator-width: 2px;
   --drag-indicator-glow: var(--space-1); /* 4px blur radius */
   --fader-footer-height: 2.75rem; /* 44px — owns all bottom breathing room below the divider, so the filler pattern reaches the card edge and controls stay centered */
 
   /* Typography */
+  --font-size-2xs: 0.5625rem;  /* 9px */
+  --font-size-xs: 0.625rem;    /* 10px */
+  --font-size-sm: 0.6875rem;   /* 11px */
+  --font-size-md: 0.75rem;     /* 12px */
+  --font-size-base: 0.8125rem; /* 13px */
+  --font-size-lg: 0.875rem;    /* 14px */
+  --font-size-xl: 1rem;        /* 16px */
+  --font-size-2xl: 1.125rem;   /* 18px */
   --font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
   --font-display: 'Barlow Condensed', system-ui, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', monospace;

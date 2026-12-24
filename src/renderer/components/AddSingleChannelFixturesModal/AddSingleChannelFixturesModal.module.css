@@ -12,7 +12,7 @@
 }
 
 .universeLabel {
-  font-size: 12px;
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   font-weight: 600;
   text-transform: uppercase;
@@ -20,12 +20,12 @@
 }
 
 .uBtn {
-  padding: 4px 14px;
+  padding: var(--space-1) 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   font-weight: 600;
   cursor: pointer;
 }
@@ -33,7 +33,7 @@
 .uBtn.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--white);
 }
 
 /* Range input */
@@ -50,7 +50,7 @@
   border: 1px solid var(--border-default);
   background: var(--bg-raised);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-family: var(--font-mono);
 }
 
@@ -59,14 +59,14 @@
 }
 
 .rangeHint {
-  font-size: 11px;
+  font-size: var(--font-size-sm);
   color: var(--text-muted);
   white-space: nowrap;
 }
 
 /* Section label (also used above the "Name N fixtures" list; the channel grid renders its own via ChannelGrid) */
 .gridLabel {
-  font-size: 11px;
+  font-size: var(--font-size-sm);
   color: var(--text-secondary);
   font-weight: 600;
   text-transform: uppercase;
@@ -90,7 +90,7 @@
 }
 
 .channelBadge {
-  font-size: 11px;
+  font-size: var(--font-size-sm);
   font-family: var(--font-mono);
   color: var(--text-muted);
   width: 36px;
@@ -100,12 +100,12 @@
 
 .nameInput {
   flex: 1;
-  padding: 5px 8px;
+  padding: 5px var(--space-2);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-default);
   background: var(--bg-raised);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--font-size-base);
 }
 
 .nameInput:focus {
@@ -120,23 +120,23 @@
 }
 
 .cancelBtn {
-  padding: 7px 16px;
+  padding: 7px var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   cursor: pointer;
 }
 
 .addBtn {
-  padding: 7px 16px;
+  padding: 7px var(--space-4);
   border-radius: var(--radius-md);
   border: none;
   background: var(--accent);
-  color: #fff;
-  font-size: 13px;
+  color: var(--white);
+  font-size: var(--font-size-base);
   font-weight: 600;
   cursor: pointer;
 }

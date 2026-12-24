@@ -2,10 +2,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: var(--space-1) 10px;
   border-radius: var(--radius-pill);
   background: var(--bg-raised);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   font-weight: 600;
 }
 

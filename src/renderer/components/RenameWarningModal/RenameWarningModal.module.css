@@ -1,19 +1,19 @@
 .text {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   line-height: 1.4;
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
 }
 
 .url {
   display: block;
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--font-size-md);
   font-family: var(--font-mono);
   background: var(--bg-surface);
   border-radius: var(--radius-sm);
   padding: 6px 10px;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   word-break: break-all;
 }
 
@@ -24,12 +24,12 @@
 }
 
 .cancelBtn {
-  padding: 7px 16px;
+  padding: 7px var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   cursor: pointer;
 }
@@ -40,12 +40,12 @@
 }
 
 .acceptBtn {
-  padding: 7px 16px;
+  padding: 7px var(--space-4);
   border-radius: var(--radius-md);
   border: none;
   background: var(--status-warning);
-  color: #000;
-  font-size: 13px;
+  color: var(--black);
+  font-size: var(--font-size-base);
   font-weight: 700;
   cursor: pointer;
 }
